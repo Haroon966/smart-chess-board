@@ -1,0 +1,9 @@
+# Smart chess board
+
+A DIY chess board that lights up legal moves from underneath, blinks red on an illegal move and shows check. Each piece has a magnet, each square has a reed switch and an LED, and an ESP32 runs the rules. A phone app over Bluetooth shows the move list and messages.
+
+Project page: https://haroon966.github.io/smart-chess-board/
+
+- `index.html`: the project page, with a 3D model, a play demo, wiring, parts with prices and build steps
+- `PLAN.md`: the build plan
+- `prices-colgroad.md`: part prices from colgroad.com, checked 21 December 2026

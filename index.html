@@ -1,0 +1,2295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Smart chess board</title>
+<meta name="description" content="Project page for a DIY smart chess board built on an ESP32, with a reed switch, a magnet and an LED under every square and a phone app over Bluetooth instead of a screen. It has an interactive lit-board demo with a phone mock and a 3D model where you can tap every hardware part to see what it does. It also covers wiring diagrams, the pin table, a parts checklist, the LED order, the turn logic and the build steps.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light;
+  --ink:#121212;--muted:#55555a;--red:#e4002b;--cobalt:#1d4ed8;--ochre:#d99400;--grey:#808080;
+  --t-red:#fde8ec;--t-blue:#e8eefd;--t-ochre:#fdf3dc;--t-grey:#efefef;--rule:#e4e4e4;
+  --pad:20px;
+  --font:'Archivo',system-ui,sans-serif;
+}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:light}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;background:#fff}
+body{margin:0;background:#fff;color:var(--ink);font:400 17px/1.6 var(--font);overflow-x:hidden}
+body::before{content:"";display:block;height:14px;background:var(--red)}
+h1,h2,h3{font-family:var(--font);font-weight:800;font-stretch:112%;letter-spacing:-.02em;line-height:1.12;margin:0 0 .5em}
+h1{font-size:clamp(2.75rem,2.3rem + 1.4vw,3.25rem)}
+h2{font-size:clamp(1.65rem,1.4rem + 1vw,2.15rem)}
+h3{font-size:1.25rem}
+p{margin:0 0 1em}
+a{color:var(--cobalt)}
+:focus-visible{outline:3px solid var(--cobalt);outline-offset:2px}
+.wrap{max-width:1140px;margin:0 auto;padding:0 var(--pad)}
+.text{max-width:66ch}
+.lead{color:var(--muted);font-size:1.12rem;max-width:60ch}
+section.band{padding:52px 0;border-top:3px solid var(--ink)}
+.muted{color:var(--muted)}
+
+/* icon tiles */
+.tile{flex:none;width:56px;height:56px;border-radius:14px;display:inline-flex;align-items:center;justify-content:center}
+.tile svg{width:40px;height:40px}
+.t-red{background:var(--t-red)}.t-blue{background:var(--t-blue)}.t-ochre{background:var(--t-ochre)}.t-grey{background:var(--t-grey)}
+.ilist{list-style:none;padding:0;margin:0}
+.ilist li{display:flex;gap:16px;align-items:flex-start;padding:14px 0;border-top:1px solid var(--rule)}
+.ilist li:first-child{border-top:0;padding-top:4px}
+.ilist p{margin:4px 0 0}
+.ilist h3{margin:6px 0 0;font-size:1.1rem}
+
+/* buttons */
+.btn{font:600 15px/1.2 var(--font);min-height:44px;padding:10px 16px;border-radius:8px;border:2px solid var(--ink);background:#fff;color:var(--ink);cursor:pointer}
+.btn:hover{background:var(--t-grey)}
+.btn:disabled{border-color:var(--rule);color:var(--grey);cursor:default;background:#fff}
+.btn[aria-pressed=true]{background:var(--cobalt);border-color:var(--cobalt);color:#fff}
+.btns{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:0}
+
+/* hero */
+.hero .grid{display:grid;grid-template-areas:"title" "board" "phone" "controls";gap:22px}
+.hero .title{grid-area:title}
+.hero .board{grid-area:board;margin-inline:calc(-1 * var(--pad))}
+.hero .phonecol{grid-area:phone}
+.hero .controls{grid-area:controls;border-top:3px solid var(--ink);padding-top:18px}
+.board svg{width:100%;height:auto;display:block;max-width:min(600px,max(340px,calc((100vh - 220px) * .87)));margin:0 auto}
+.legend{list-style:none;padding:0;margin:16px 0 0;display:grid;gap:6px;color:var(--muted);font-size:.95rem}
+.legend li{display:flex;gap:10px;align-items:baseline}
+.sw{flex:none;width:16px;height:16px;border-radius:4px;border:2px solid var(--ink);display:inline-block;transform:translateY(3px)}
+.sw.go{background:var(--cobalt)}.sw.act{background:var(--ochre)}.sw.bad{background:var(--red)}
+@media (min-width:600px){.hero .board{margin-inline:0}}
+@media (min-width:920px){
+  .hero .grid{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);grid-template-areas:"title title" "board phone" "controls controls";column-gap:44px;align-items:start}
+}
+
+/* phone mock */
+.phone{max-width:320px;margin:0 auto;border:3px solid var(--ink);border-radius:30px;padding:12px 10px 16px;background:#fff}
+.phone .notch{width:70px;height:6px;border-radius:3px;background:var(--ink);margin:0 auto 10px}
+.ph-screen{padding:0 6px}
+.ph-top{display:flex;align-items:center;gap:8px;font-weight:800;font-stretch:112%;letter-spacing:-.02em;font-size:1.05rem}
+.ph-top svg{width:22px;height:22px;flex:none}
+.ph-conn{color:var(--muted);font-size:.85rem;margin:2px 0 12px}
+.ph-turn{font-weight:800;font-stretch:112%;font-size:1.3rem;letter-spacing:-.02em;margin:0 0 8px;padding-top:10px;border-top:2px solid var(--ink)}
+.ph-msg{margin:0 0 10px;padding:12px 14px;border-radius:10px;background:var(--t-grey);font-weight:600;min-height:3.2em;display:flex;gap:10px;align-items:flex-start}
+.ph-msg .sw{transform:translateY(4px);background:var(--grey)}
+.ph-msg[data-k=bad]{background:var(--t-red)}
+.ph-msg[data-k=bad] .sw{background:var(--red)}
+.ph-msg[data-k=warn]{background:var(--t-ochre)}
+.ph-msg[data-k=warn] .sw{background:var(--ochre)}
+.ph-msg[data-k=info]{background:var(--t-blue)}
+.ph-msg[data-k=info] .sw{background:var(--cobalt)}
+.ph-last{font-size:.95rem;margin:0 0 8px}
+.ph-h{font-weight:700;font-size:.95rem;margin:0;padding-top:8px;border-top:1px solid var(--rule)}
+.ph-moves{list-style:none;margin:4px 0 12px;padding:0;font-size:.95rem;max-height:7.4em;overflow:auto;font-variant-numeric:tabular-nums}
+.ph-moves li{display:grid;grid-template-columns:2.2em 1fr 1fr;gap:4px}
+.ph-moves .n{color:var(--muted)}
+.ph-promo{margin:0 0 12px;padding-top:8px;border-top:1px solid var(--rule)}
+.ph-promo[hidden]{display:none}
+.ph-row{display:flex;flex-wrap:wrap;gap:6px}
+.ph-row .btn{flex:1 1 auto;padding:8px 10px;font-size:14px}
+.ph-note{font-size:.9rem;color:var(--muted);text-align:center;margin:12px auto 0;max-width:320px}
+
+/* board svg */
+.led{opacity:0}
+.led.on{opacity:.9}
+.led.go{fill:var(--cobalt)}
+.led.act{fill:var(--ochre)}
+.led.bad,.led.blink{fill:var(--red)}
+.led.blink{animation:blink .5s steps(1,end) infinite}
+@keyframes blink{50%{opacity:0}}
+.pc{stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+.pw{fill:#ffffff;stroke:#121212;--ps:#121212}
+.pb{fill:#121212;stroke:#ffffff;--ps:#ffffff}
+.pc .eye{fill:var(--ps);stroke:none}
+.pc.up{opacity:.3}
+.hit{fill:transparent;cursor:pointer;outline:none}
+.hit:focus-visible{stroke:#121212;stroke-width:4}
+.hbtn{cursor:pointer;outline:none}
+.hbtn rect{fill:transparent}
+.hbtn:focus-visible rect{stroke:#fff;stroke-width:3}
+.hbtn:active .cap{fill:#cfcfcf}
+#beep path{opacity:0}
+#beep.on path{opacity:1}
+
+/* top bar and tabs */
+.topbar{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--rule)}
+.tb-in{display:flex;flex-direction:column;padding:0 0 0 var(--pad)}
+.tb-title{font-size:1.2rem;margin:0;padding:10px var(--pad) 0 0;line-height:1.2;white-space:nowrap}
+.tabs{display:flex;gap:2px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;min-width:0;margin-left:-10px;padding-right:var(--pad)}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;font:600 15px/1.2 var(--font);color:var(--muted);background:#fff;border:0;border-bottom:3px solid transparent;min-height:44px;padding:10px 10px 8px;cursor:pointer;white-space:nowrap;border-radius:0}
+.tab:hover{color:var(--ink);border-bottom-color:var(--rule)}
+.tab[aria-selected=true]{color:var(--ink);border-bottom-color:var(--ink)}
+.tab:focus-visible{outline-offset:-3px}
+@media (min-width:900px){
+  .tb-in{flex-direction:row;align-items:flex-end;gap:28px}
+  .tb-title{padding:0 0 11px;font-size:1.3rem}
+  .tabs{margin-left:0}
+}
+.tabpanel[hidden]{display:none}
+.tabpanel:focus-visible{outline-offset:-3px}
+.tabpanel > section.band:first-child{border-top:0}
+.pagefoot[hidden]{display:none}
+
+/* full-screen 3D tab */
+html.on-model,html.on-model body{height:100%;overflow:hidden}
+html.on-model body{height:100vh;height:100dvh;display:flex;flex-direction:column}
+html.on-model body::before{flex:none}
+html.on-model .topbar{flex:none;position:relative}
+html.on-model main{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+#panel-model{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+#panel-model[hidden]{display:none}
+.v3stage{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+.v3wrap{position:relative;flex:1 1 auto;min-height:0;min-width:0;background:#fff;overflow:hidden}
+.v3wrap canvas{position:absolute;inset:0;display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+.v3wrap canvas:active{cursor:grabbing}
+.v3status{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;margin:0;color:var(--muted)}
+.v3status[hidden]{display:none}
+.v3lab{position:absolute;left:0;top:0;font:600 13px/1.25 var(--font);background:#fff;color:var(--ink);padding:5px 9px;border-radius:6px;max-width:58%;pointer-events:none;box-shadow:0 0 0 1.5px var(--ink)}
+.v3ov{position:absolute;z-index:3;display:flex;gap:8px}
+.v3ov .btn{font-size:14px;padding:8px 12px}
+.v3-tl{z-index:4;left:10px;top:10px;flex-direction:column;align-items:flex-start;max-height:calc(100% - 20px);max-width:calc(100% - 20px)}
+.v3-tr{right:10px;top:10px;flex-wrap:wrap;justify-content:flex-end}
+.v3-bl{left:10px;right:10px;bottom:10px;flex-direction:column;gap:8px;background:#fff;border:2px solid var(--ink);border-radius:10px;padding:10px 12px}
+.v3p-t{flex:1;min-width:0}
+.v3help{margin:2px 0 0;font-size:14px;line-height:1.35;color:var(--muted)}
+.v3help[hidden]{display:none}
+.v3row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.v3slider{display:flex;align-items:center;gap:10px;min-height:40px;font-weight:600;font-size:15px;white-space:nowrap}
+.v3slider input{flex:1;min-width:80px;min-height:44px;margin:0;accent-color:var(--cobalt)}
+.v3modes{display:flex;gap:6px;list-style:none;padding:0;margin:0;overflow-x:auto;scrollbar-width:thin}
+.v3modes li{flex:none}
+.v3text{margin:0;font-size:14px;line-height:1.35}
+.v3nav .btn{flex:1 1 auto}
+.v3plist{list-style:none;margin:0;padding:6px;background:#fff;border:2px solid var(--ink);border-radius:10px;overflow-y:auto;min-height:0;display:flex;flex-direction:column;gap:2px;max-width:260px}
+.v3plist[hidden]{display:none}
+.v3plist .btn{width:100%;text-align:left;border-color:transparent;border-width:2px;padding:8px 10px;min-height:40px}
+.v3plist .btn:hover{border-color:var(--rule);background:#fff}
+.v3plist .btn[aria-pressed=true]{background:var(--cobalt);border-color:var(--cobalt);color:#fff}
+.v3panel{flex:none;background:#fff;border-top:2px solid var(--ink);display:flex;flex-direction:column;min-height:0}
+.v3p-head{display:flex;gap:12px;align-items:center;padding:10px var(--pad)}
+.v3p-head .tile{width:44px;height:44px;border-radius:12px}
+.v3p-head .tile svg{width:32px;height:32px}
+.v3p-head h2{margin:0;font-size:1.2rem}
+.v3sheet{flex:none;font-size:14px;padding:8px 12px}
+.v3p-body{overflow-y:auto;padding:0 var(--pad) 16px;min-height:0}
+.v3p-body[hidden]{display:none}
+.v3p-body p{margin:0 0 .6em}
+.v3panel dl{margin:0}
+.v3panel dt{font-weight:700;margin-top:12px}
+.v3panel dd{margin:2px 0 0}
+@media (max-width:899px){
+  .v3panel.open{max-height:52%}
+  .v3modes{margin-inline:-2px}
+}
+@media (min-width:900px){
+  .v3stage{flex-direction:row}
+  .v3panel{width:340px;border-top:0;border-left:2px solid var(--ink);overflow-y:auto}
+  .v3p-head{padding:18px 20px 8px}
+  .v3sheet{display:none}
+  .v3p-body,.v3p-body[hidden]{display:block;overflow:visible;padding:0 20px 24px}
+  .v3-bl{right:auto;width:min(560px,calc(100% - 20px))}
+  .v3-tl{max-height:calc(100% - 260px)}
+}
+@media (max-width:899px){
+  .v3-tl .v3plist{max-height:none}
+  .sheet-open .v3-bl > :not(.v3nav),.sheet-open #v3apart{display:none}
+}
+@media (max-width:380px){.v3ov .btn{padding:8px 9px}}
+
+/* figures */
+figure{margin:28px 0 0}
+figcaption{color:var(--muted);font-size:.95rem;margin-top:10px;max-width:66ch}
+svg.dg{width:100%;height:auto;display:block}
+.dg text{fill:var(--ink);font:500 16px var(--font)}
+.dg .sm{font-size:14px}
+.dg .b{font-weight:700}
+.dg .w{stroke:var(--ink);stroke-width:2.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.dg .thin{stroke:var(--muted);stroke-width:1.4;fill:none}
+.dg .dash{stroke:var(--grey);stroke-width:1.6;fill:none;stroke-dasharray:4 4}
+.dg .dot{fill:var(--ink)}
+.dg .box{fill:#fff;stroke:var(--ink);stroke-width:2.5}
+.dg .bg{fill:#fff}
+.dg .esp{fill:var(--t-blue);stroke:var(--ink);stroke-width:3}
+.dg .hl{stroke:var(--cobalt);stroke-width:3;fill:none}
+.fig-wide{max-width:680px}
+.fig-pair{display:grid;gap:28px}
+@media (min-width:900px){.fig-pair{grid-template-columns:1.15fr 1fr;align-items:start}}
+.two{display:grid;gap:32px}
+@media (min-width:900px){.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px;align-items:start}}
+
+/* 3D cutaway of one square */
+.cut3{margin-top:28px;max-width:900px}
+.cut3[hidden]{display:none}
+.cut3-help{color:var(--muted);font-size:.95rem;margin:0 0 10px;max-width:66ch}
+.cut3-wrap{position:relative;height:min(560px,max(440px,64vh));background:#fff;border-top:3px solid var(--ink);border-bottom:1px solid var(--rule);overflow:hidden}
+.cut3-wrap canvas{position:absolute;inset:0;display:block;width:100%;height:100%;touch-action:pan-y}
+.cut3-wrap.turn canvas{touch-action:none;cursor:grab}
+.cut3-wrap.turn canvas:active{cursor:grabbing}
+.cut3-lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.cut3-lines line{stroke:var(--muted);stroke-width:1.2}
+.cut3-lines line.on{stroke:var(--cobalt);stroke-width:2}
+.cut3-labs{position:absolute;inset:0;pointer-events:none}
+.cut3-lab{position:absolute;left:0;top:0;pointer-events:auto;font:600 13px/1.25 var(--font);color:var(--ink);background:#fff;border:0;border-radius:4px;padding:3px 4px;cursor:pointer;text-align:left}
+.cut3-lab.l{text-align:right}
+.cut3-lab:hover{text-decoration:underline}
+.cut3-lab[aria-pressed=true]{color:#fff;background:var(--cobalt)}
+.cut3-dim{position:absolute;left:0;top:0;font:700 14px/1.2 var(--font);white-space:nowrap;pointer-events:none}
+.cut3-info{margin:12px 0 0;min-height:3.2em;max-width:66ch}
+.cut3-ctl{display:flex;flex-direction:column;gap:10px;margin-top:6px;padding-top:12px;border-top:1px solid var(--rule)}
+.cut3-ex{max-width:420px}
+#cutFlat[hidden]{display:none}
+@media (max-width:519px){.cut3-wrap{height:420px}.cut3-lab{font-size:12px;line-height:1.2;padding:2px 3px}.cut3-dim{font-size:13px}}
+
+/* talk diagram */
+.talk{display:grid;gap:14px;align-items:center;margin-top:28px;max-width:860px}
+.talk .end{display:flex;flex-direction:column;align-items:center;gap:8px;font-weight:700;text-align:center}
+.talk .end svg{width:120px;height:auto}
+.talk .m{display:grid;grid-template-columns:52px 1fr;gap:12px;align-items:center;padding:14px 0;border-top:1px solid var(--rule)}
+.talk .m:first-child{border-top:3px solid var(--ink)}
+.talk .m svg{width:52px;height:24px}
+.talk .m p{margin:0}
+.talk .m strong{display:block}
+.talk .ar{transform:rotate(90deg)}
+@media (min-width:760px){.talk{grid-template-columns:150px 1fr 150px;gap:24px}.talk .ar{transform:none}}
+
+/* parts */
+.kit{display:flex;flex-wrap:wrap;gap:18px 22px;list-style:none;padding:0;margin:22px 0 0}
+.kit li{display:flex;flex-direction:column;align-items:center;gap:6px;width:88px;text-align:center;font-size:.9rem;line-height:1.3}
+.kit .tile{width:72px;height:72px}
+.kit .tile svg{width:54px;height:54px}
+table{border-collapse:collapse;width:100%;font-size:1rem}
+th,td{text-align:left;padding:12px 12px;border-bottom:1px solid var(--rule);vertical-align:top}
+thead th{border-bottom:3px solid var(--ink);font-weight:700;white-space:nowrap}
+td.pins{font-variant-numeric:tabular-nums;font-weight:600}
+.parts td.chk{width:64px;padding:0 4px}
+.parts label{display:flex;align-items:center;justify-content:center;min-width:44px;min-height:52px;cursor:pointer}
+.parts input{width:22px;height:22px;accent-color:var(--cobalt);cursor:pointer;margin:0}
+.parts .name{font-weight:600}
+.parts .why{color:var(--muted);font-size:.95rem}
+.parts .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.parts td.prod{max-width:300px}
+.parts .pnote{color:var(--muted);font-size:.9rem;margin-top:4px}
+.parts .nf{color:var(--muted)}
+.parts tr.owned td.lt{color:var(--grey);font-weight:400}
+.parts td.lt{font-weight:700}
+.ptitle{margin-top:40px}
+.tscroll{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
+.sum{max-width:66ch;margin-top:18px}
+.sum .total{font-size:1.25rem;font-weight:700;margin:0 0 6px}
+.sum .note{margin-top:14px}
+.sum h3{margin-top:26px;font-size:1.1rem}
+.sum ul.nf{margin:0 0 10px;padding-left:1.2em}
+.sum ul.nf li{margin:4px 0}
+.tally{color:var(--muted);margin:14px 0 0}
+@media (max-width:759px){
+  .parts thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .parts,.parts tbody{display:block}
+  .parts tr{display:grid;grid-template-columns:52px minmax(0,1fr);column-gap:8px;padding:10px 0;border-bottom:1px solid var(--rule)}
+  .parts td{display:block;border:0;padding:3px 0;grid-column:2}
+  .parts td.chk{grid-column:1;grid-row:1 / span 5;width:auto;padding:0}
+  .parts td.prod{max-width:none}
+  .parts .num{text-align:left;white-space:normal}
+  .parts td[data-l]::before{content:attr(data-l) ": ";color:var(--muted);font-weight:400}
+  .parts td:empty{display:none}
+}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* snake */
+.snake text{fill:var(--muted);font:500 13px var(--font)}
+.snake text.lab{font:700 16px var(--font);fill:var(--ink)}
+.snake .sqd{fill:var(--t-grey)}.snake .sql{fill:#fff}
+.snake .ld{fill:var(--rule);stroke:var(--ink);stroke-width:1.5}
+.snake .ld.lit{fill:var(--cobalt)}
+.snake .path{stroke:var(--cobalt);stroke-width:2.5;fill:none;opacity:.5}
+code{font-family:var(--font);font-weight:600;background:var(--t-grey);padding:2px 6px;border-radius:6px}
+
+/* flow */
+.flow{margin-top:22px;max-width:980px}
+.frow{display:grid;gap:12px;border-top:3px solid var(--ink);padding:18px 0}
+.fhead{display:flex;gap:14px;align-items:center}
+.fhead h3{margin:0}
+.fout{list-style:none;margin:0;padding:0}
+.fout li{padding:10px 0;border-top:1px solid var(--rule)}
+.fout li:first-child{border-top:0;padding-top:2px}
+@media (min-width:760px){.frow{grid-template-columns:300px 1fr;gap:28px}}
+.steps .ilist li{padding:18px 0}
+
+/* firmware picture */
+.fw{display:grid;gap:14px;align-items:center;margin-top:20px}
+.fw .end{display:flex;gap:14px;align-items:center}
+.fw .end p{margin:0}
+.fw .ar{width:52px;height:24px;transform:rotate(90deg);margin-left:2px}
+@media (min-width:700px){.fw{grid-template-columns:1fr 52px 1fr}.fw .ar{transform:none}}
+
+.pagefoot{border-top:3px solid var(--ink);padding:24px 0 36px;color:var(--muted);font-size:.95rem}
+.pagefoot p{margin:0}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-lift" viewBox="0 0 48 48"><rect x="7" y="31" width="34" height="11" rx="3" fill="#1d4ed8" stroke="#121212" stroke-width="3"/><circle cx="24" cy="9" r="5" fill="#fff" stroke="#121212" stroke-width="3"/><path d="M16 25 Q17 16 24 14 Q31 16 32 25 Z" fill="#fff" stroke="#121212" stroke-width="3" stroke-linejoin="round"/></symbol>
+    <symbol id="i-illegal" viewBox="0 0 48 48"><rect x="7" y="7" width="34" height="34" rx="7" fill="#e4002b" stroke="#121212" stroke-width="3"/><path d="M17 17 L31 31 M31 17 L17 31" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/></symbol>
+    <symbol id="i-check" viewBox="0 0 48 48"><rect x="7" y="7" width="34" height="34" rx="7" fill="#e4002b" stroke="#121212" stroke-width="3"/><path d="M22.5 11 H25.5 V14 H28 V17 H25.5 V20 H22.5 V17 H20 V14 H22.5 Z" fill="#fff"/><path d="M16 35 C14 27 18 22 24 21.5 C30 22 34 27 32 35 Z" fill="#fff" stroke="#121212" stroke-width="2.5"/></symbol>
+    <symbol id="i-rook" viewBox="0 0 48 48"><path d="M15 40 L16.5 22 L31.5 22 L33 40 Z" fill="#d99400" stroke="#121212" stroke-width="3" stroke-linejoin="round"/><path d="M13 22 V10 H18 V14 H22 V10 H26 V14 H30 V10 H35 V22 Z" fill="#d99400" stroke="#121212" stroke-width="3" stroke-linejoin="round"/></symbol>
+    <symbol id="i-turn" viewBox="0 0 48 48"><circle cx="24" cy="24" r="16" fill="#fff" stroke="#121212" stroke-width="3"/><path d="M24 8 A16 16 0 0 1 24 40 Z" fill="#121212"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 48 48"><rect x="13" y="4" width="22" height="40" rx="5" fill="#fff" stroke="#121212" stroke-width="3"/><rect x="17" y="12" width="14" height="6" rx="2" fill="#1d4ed8"/><path d="M17 23 H31 M17 28 H27 M17 33 H29" stroke="#121212" stroke-width="2.5" stroke-linecap="round"/></symbol>
+    <symbol id="i-bt" viewBox="0 0 48 48"><path d="M15 15 L33 32 L24 40 V8 L33 16 L15 33" fill="none" stroke="#1d4ed8" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/></symbol>
+    <symbol id="i-magnet" viewBox="0 0 48 48"><path d="M13 8 V25 A11 11 0 0 0 35 25 V8" fill="none" stroke="#121212" stroke-width="11"/><path d="M13 8 V25 A11 11 0 0 0 35 25 V8" fill="none" stroke="#808080" stroke-width="6"/><rect x="7.5" y="5" width="11" height="8" fill="#fff" stroke="#121212" stroke-width="2.5"/><rect x="29.5" y="5" width="11" height="8" fill="#fff" stroke="#121212" stroke-width="2.5"/></symbol>
+    <symbol id="i-bread" viewBox="0 0 48 48"><rect x="5" y="11" width="38" height="26" rx="4" fill="#efefef" stroke="#121212" stroke-width="3"/><g fill="#121212"><circle cx="12" cy="18" r="1.8"/><circle cx="18" cy="18" r="1.8"/><circle cx="24" cy="18" r="1.8"/><circle cx="30" cy="18" r="1.8"/><circle cx="36" cy="18" r="1.8"/><circle cx="12" cy="30" r="1.8"/><circle cx="18" cy="30" r="1.8"/><circle cx="24" cy="30" r="1.8"/><circle cx="30" cy="30" r="1.8"/><circle cx="36" cy="30" r="1.8"/></g><rect x="20" y="21" width="8" height="6" rx="1.5" fill="#1d4ed8"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 48 48"><rect x="7" y="7" width="34" height="34" rx="4" fill="#fff" stroke="#121212" stroke-width="3"/><path d="M18.3 7 V41 M29.6 7 V41 M7 18.3 H41 M7 29.6 H41" stroke="#121212" stroke-width="2.5"/><rect x="18.3" y="18.3" width="11.3" height="11.3" fill="#1d4ed8"/></symbol>
+    <symbol id="i-chip" viewBox="0 0 48 48"><path d="M14 9 V5 M20 9 V5 M26 9 V5 M32 9 V5 M14 43 V39 M20 43 V39 M26 43 V39 M32 43 V39 M9 16 H5 M9 24 H5 M9 32 H5 M43 16 H39 M43 24 H39 M43 32 H39" stroke="#121212" stroke-width="3" stroke-linecap="round"/><rect x="9" y="9" width="30" height="30" rx="5" fill="#1d4ed8" stroke="#121212" stroke-width="3"/><rect x="17" y="17" width="14" height="14" rx="2" fill="#fff"/></symbol>
+    <symbol id="i-laptop" viewBox="0 0 48 48"><rect x="10" y="10" width="28" height="20" rx="3" fill="#fff" stroke="#121212" stroke-width="3"/><path d="M5 36 H43 L40 40 H8 Z" fill="#efefef" stroke="#121212" stroke-width="3" stroke-linejoin="round"/><path d="M15 17 H27 M15 22 H32" stroke="#1d4ed8" stroke-width="3" stroke-linecap="round"/></symbol>
+    <symbol id="i-box" viewBox="0 0 48 48"><path d="M7 17 L24 9 L41 17 V35 L24 43 L7 35 Z" fill="#efefef" stroke="#121212" stroke-width="3" stroke-linejoin="round"/><path d="M7 17 L24 25 L41 17 M24 25 V43" fill="none" stroke="#121212" stroke-width="3" stroke-linejoin="round"/></symbol>
+    <symbol id="i-place" viewBox="0 0 48 48"><rect x="7" y="7" width="34" height="34" rx="7" fill="#1d4ed8" stroke="#121212" stroke-width="3"/><circle cx="24" cy="17" r="4.5" fill="#fff" stroke="#121212" stroke-width="2.5"/><path d="M17 34 Q18 25 24 23 Q30 25 31 34 Z" fill="#fff" stroke="#121212" stroke-width="2.5" stroke-linejoin="round"/></symbol>
+    <symbol id="i-reed" viewBox="0 0 48 48"><path d="M2 24 H12 M36 24 H46" stroke="#121212" stroke-width="3" stroke-linecap="round"/><rect x="10" y="17" width="28" height="14" rx="7" fill="#e8eefd" stroke="#121212" stroke-width="3"/><path d="M12 24 L25 22 M23 26 L36 24" stroke="#121212" stroke-width="2.5" stroke-linecap="round"/></symbol>
+    <symbol id="i-diode" viewBox="0 0 48 48"><path d="M2 24 H14 M34 24 H46" stroke="#121212" stroke-width="3" stroke-linecap="round"/><rect x="13" y="17" width="22" height="14" rx="4" fill="#d99400" stroke="#121212" stroke-width="3"/><rect x="27" y="17" width="5" height="14" fill="#121212"/></symbol>
+    <symbol id="i-disc" viewBox="0 0 48 48"><ellipse cx="24" cy="30" rx="15" ry="6" fill="#808080" stroke="#121212" stroke-width="3"/><path d="M9 22 V30 M39 22 V30" stroke="#121212" stroke-width="3"/><ellipse cx="24" cy="22" rx="15" ry="6" fill="#efefef" stroke="#121212" stroke-width="3"/></symbol>
+    <symbol id="i-led" viewBox="0 0 48 48"><rect x="10" y="10" width="28" height="28" rx="4" fill="#fff" stroke="#121212" stroke-width="3"/><circle cx="24" cy="24" r="7" fill="#1d4ed8" stroke="#121212" stroke-width="2.5"/></symbol>
+    <symbol id="i-power" viewBox="0 0 48 48"><rect x="6" y="13" width="30" height="22" rx="4" fill="#efefef" stroke="#121212" stroke-width="3"/><path d="M36 20 H42 M36 28 H42" stroke="#121212" stroke-width="3" stroke-linecap="round"/><path d="M23 16 L16 25 H22 L19 32 L27 22 H21 Z" fill="#d99400" stroke="#121212" stroke-width="2" stroke-linejoin="round"/></symbol>
+    <symbol id="i-cap" viewBox="0 0 48 48"><path d="M18 36 V44 M30 36 V44" stroke="#121212" stroke-width="3" stroke-linecap="round"/><rect x="13" y="6" width="22" height="31" rx="5" fill="#1d4ed8" stroke="#121212" stroke-width="3"/><path d="M18 12 V31" stroke="#fff" stroke-width="3" stroke-linecap="round"/></symbol>
+    <symbol id="i-res" viewBox="0 0 48 48"><path d="M2 24 H12 M36 24 H46" stroke="#121212" stroke-width="3" stroke-linecap="round"/><rect x="11" y="16" width="26" height="16" rx="6" fill="#fdf3dc" stroke="#121212" stroke-width="3"/><path d="M18 16 V32 M24 16 V32 M30 16 V32" stroke="#121212" stroke-width="2.5"/></symbol>
+    <symbol id="i-buzz" viewBox="0 0 48 48"><circle cx="20" cy="24" r="13" fill="#121212"/><circle cx="20" cy="24" r="3" fill="#808080"/><path d="M36 15 Q41 24 36 33 M41 11 Q48 24 41 37" fill="none" stroke="#121212" stroke-width="3" stroke-linecap="round"/></symbol>
+    <symbol id="i-button" viewBox="0 0 48 48"><rect x="8" y="22" width="32" height="16" rx="3" fill="#121212"/><circle cx="24" cy="20" r="9" fill="#fff" stroke="#121212" stroke-width="3"/></symbol>
+    <symbol id="i-sheet" viewBox="0 0 48 48"><path d="M6 20 L24 11 L42 20 L24 29 Z" fill="#fdf3dc" stroke="#121212" stroke-width="3" stroke-linejoin="round"/><path d="M6 20 V26 L24 35 L42 26 V20" fill="none" stroke="#121212" stroke-width="3" stroke-linejoin="round"/></symbol>
+    <symbol id="i-piece" viewBox="0 0 48 48"><circle cx="24" cy="11" r="6" fill="#fff" stroke="#121212" stroke-width="3"/><path d="M15 33 Q16 22 24 18 Q32 22 33 33 Z" fill="#fff" stroke="#121212" stroke-width="3" stroke-linejoin="round"/><rect x="11" y="32" width="26" height="6" rx="2" fill="#fff" stroke="#121212" stroke-width="3"/><rect x="18" y="38" width="12" height="5" rx="1.5" fill="#808080" stroke="#121212" stroke-width="2.5"/></symbol>
+    <symbol id="i-strip" viewBox="0 0 48 48"><rect x="3" y="18" width="42" height="12" rx="2" fill="#efefef" stroke="#121212" stroke-width="3"/><rect x="8" y="20.5" width="7" height="7" fill="#1d4ed8"/><rect x="20.5" y="20.5" width="7" height="7" fill="#1d4ed8"/><rect x="33" y="20.5" width="7" height="7" fill="#1d4ed8"/></symbol>
+    <symbol id="i-snake" viewBox="0 0 48 48"><path d="M8 38 H40 V28 H8 V18 H40 V8" fill="none" stroke="#1d4ed8" stroke-width="3.5" stroke-linejoin="round"/><g fill="#fff" stroke="#121212" stroke-width="2.5"><rect x="5" y="35" width="7" height="7" rx="1.5"/><rect x="36" y="35" width="7" height="7" rx="1.5"/><rect x="36" y="25" width="7" height="7" rx="1.5"/><rect x="5" y="25" width="7" height="7" rx="1.5"/><rect x="5" y="15" width="7" height="7" rx="1.5"/><rect x="36" y="15" width="7" height="7" rx="1.5"/></g></symbol>
+    <symbol id="i-shift" viewBox="0 0 48 48"><path d="M13 10 V5 M18 10 V5 M23 10 V5 M28 10 V5 M33 10 V5 M13 43 V38 M18 43 V38 M23 43 V38 M28 43 V38 M33 43 V38" stroke="#121212" stroke-width="3" stroke-linecap="round"/><rect x="8" y="10" width="32" height="28" rx="3" fill="#121212"/><circle cx="14" cy="16" r="2.2" fill="#fff"/></symbol>
+    <symbol id="i-uno" viewBox="0 0 48 48"><rect x="5" y="10" width="38" height="28" rx="4" fill="#808080" stroke="#121212" stroke-width="3"/><rect x="16" y="19" width="16" height="10" rx="1.5" fill="#121212"/></symbol>
+    <symbol id="arrow-r" viewBox="0 0 52 24"><path d="M3 12 H44" stroke="#121212" stroke-width="3" stroke-linecap="round"/><path d="M38 4 L48 12 L38 20" fill="none" stroke="#121212" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="arrow-l" viewBox="0 0 52 24"><path d="M8 12 H49" stroke="#1d4ed8" stroke-width="3" stroke-linecap="round"/><path d="M14 4 L4 12 L14 20" fill="none" stroke="#1d4ed8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  </defs>
+</svg>
+
+<header class="topbar">
+  <div class="tb-in">
+    <h1 class="tb-title">Smart chess board</h1>
+    <div class="tabs" role="tablist" aria-label="Sections of this page">
+      <button type="button" role="tab" class="tab" id="tab-model" aria-controls="panel-model" aria-selected="true" tabindex="0" data-tab="model">3D model</button>
+      <button type="button" role="tab" class="tab" id="tab-demo" aria-controls="panel-demo" aria-selected="false" tabindex="-1" data-tab="demo">Play demo</button>
+      <button type="button" role="tab" class="tab" id="tab-how" aria-controls="panel-how" aria-selected="false" tabindex="-1" data-tab="how">How it works</button>
+      <button type="button" role="tab" class="tab" id="tab-wiring" aria-controls="panel-wiring" aria-selected="false" tabindex="-1" data-tab="wiring">Wiring</button>
+      <button type="button" role="tab" class="tab" id="tab-app" aria-controls="panel-app" aria-selected="false" tabindex="-1" data-tab="app">Phone app</button>
+      <button type="button" role="tab" class="tab" id="tab-parts" aria-controls="panel-parts" aria-selected="false" tabindex="-1" data-tab="parts">Parts</button>
+      <button type="button" role="tab" class="tab" id="tab-build" aria-controls="panel-build" aria-selected="false" tabindex="-1" data-tab="build">Build steps</button>
+    </div>
+  </div>
+</header>
+
+<main>
+<section class="tabpanel" id="panel-model" role="tabpanel" aria-labelledby="tab-model" tabindex="0">
+  <div class="v3stage">
+    <div class="v3wrap" id="v3wrap">
+      <p class="v3status" id="v3status">Loading the 3D view</p>
+      <div class="v3ov v3-tl">
+        <button type="button" class="btn" id="v3listBtn" aria-expanded="false" aria-controls="v3plist">Parts list</button>
+        <ul class="v3plist" id="v3plist" aria-label="All parts" hidden></ul>
+      </div>
+      <div class="v3ov v3-tr">
+        <button type="button" class="btn" id="v3reset">Reset view</button>
+        <button type="button" class="btn" id="v3whole">Show whole board</button>
+      </div>
+      <div class="v3ov v3-bl">
+        <label class="v3slider" for="v3explode">Exploded view <input type="range" id="v3explode" min="0" max="100" value="0"></label>
+        <div class="v3row v3nav">
+          <button type="button" class="btn" id="v3apart">Take it apart</button>
+          <button type="button" class="btn" id="v3prev">Previous part</button>
+          <button type="button" class="btn" id="v3next">Next part</button>
+        </div>
+        <ul class="v3modes" aria-label="Light states in the 3D view">
+          <li><button type="button" class="btn" data-v3="off">Lights off</button></li>
+          <li><button type="button" class="btn" data-v3="lift">Lift a piece</button></li>
+          <li><button type="button" class="btn" data-v3="illegal">Illegal move</button></li>
+          <li><button type="button" class="btn" data-v3="check">Check</button></li>
+          <li><button type="button" class="btn" data-v3="mate">Checkmate</button></li>
+        </ul>
+        <p id="v3text" class="v3text" aria-live="polite"></p>
+      </div>
+    </div>
+    <aside class="v3panel" id="v3panel" aria-label="Part details">
+      <div class="v3p-head">
+        <span class="tile t-blue" id="v3pTile"><svg aria-hidden="true"><use id="v3pIcon" href="#i-grid"/></svg></span>
+        <div class="v3p-t"><h2 id="v3pName" aria-live="polite">Pick a part</h2><p class="v3help" id="v3help">Drag to turn, pinch or scroll to zoom, tap a part to read about it.</p></div>
+        <button type="button" class="btn v3sheet" id="v3sheet" aria-expanded="false" aria-controls="v3pBody">Show details</button>
+      </div>
+      <div id="v3pBody" class="v3p-body" aria-live="polite"><p>Tap any part of the model, or pick one from the parts list. You'll see what it is, what it does here, how many you need, how it connects and a tip for fitting it.</p></div>
+    </aside>
+  </div>
+</section>
+<section class="tabpanel" id="panel-demo" role="tabpanel" aria-labelledby="tab-demo" tabindex="0" hidden>
+<section class="band hero">
+  <div class="wrap grid">
+    <div class="title">
+      <h2>A chess board that lights up your legal moves</h2>
+      <p class="lead">Lift a piece and the squares it can go to light up from underneath. Put it somewhere it can't go and that square blinks red. There's no screen on the board. Your phone shows the messages and the move list over Bluetooth.</p>
+    </div>
+
+    <div class="board">
+      <svg id="board" viewBox="0 0 460 528" role="group" aria-label="Drawing of the finished board, seen from above. Tap a piece to lift it.">
+        <defs>
+          <symbol id="pc-p" viewBox="0 0 40 40"><circle cx="20" cy="13" r="6"/><path d="M13 33 C14 25 17 22 20 20 C23 22 26 25 27 33 Z"/><rect x="10" y="32" width="20" height="5" rx="2"/></symbol>
+          <symbol id="pc-r" viewBox="0 0 40 40"><path d="M13 33 L14 18 L26 18 L27 33 Z"/><path d="M11 18 V9 H15 V12 H18 V9 H22 V12 H25 V9 H29 V18 Z"/><rect x="9" y="32" width="22" height="5" rx="2"/></symbol>
+          <symbol id="pc-n" viewBox="0 0 40 40"><path d="M13 33 C13 27 17 24 17 20 C14 21 12 23 9.5 22 C8 19 11 15 15 11 L16 6 L19.5 9 C26 10 30 17 29 33 Z"/><circle class="eye" cx="18" cy="13" r="1.4"/><rect x="9" y="32" width="22" height="5" rx="2"/></symbol>
+          <symbol id="pc-b" viewBox="0 0 40 40"><circle cx="20" cy="6" r="2.2"/><path d="M20 8 C27 13 27 20 24.5 24 L15.5 24 C13 20 13 13 20 8 Z"/><path d="M22.5 12 L18 17" fill="none"/><path d="M15 26 L13 33 L27 33 L25 26 Z"/><rect x="14" y="23.5" width="12" height="3" rx="1"/><rect x="9" y="32" width="22" height="5" rx="2"/></symbol>
+          <symbol id="pc-q" viewBox="0 0 40 40"><path d="M11 31 L8.5 13 L15 22 L17 10 L20 21 L23 10 L25 22 L31.5 13 L29 31 Z"/><circle cx="8.5" cy="12" r="2"/><circle cx="17" cy="9" r="2"/><circle cx="23" cy="9" r="2"/><circle cx="31.5" cy="12" r="2"/><rect x="9" y="31" width="22" height="6" rx="2"/></symbol>
+          <symbol id="pc-k" viewBox="0 0 40 40"><path d="M18.8 3 H21.2 V6 H24 V8.4 H21.2 V12 H18.8 V8.4 H16 V6 H18.8 Z"/><path d="M12 31 C9 22 13 15 20 14 C27 15 31 22 28 31 Z"/><rect x="9" y="31" width="22" height="6" rx="2"/></symbol>
+        </defs>
+        <path d="M230 500 V528" stroke="#808080" stroke-width="9" stroke-linecap="round"/>
+        <rect x="2" y="2" width="456" height="500" rx="14" fill="#121212"/>
+        <g id="sqs"></g>
+        <g id="leds"></g>
+        <g id="labels" font-family="Archivo, sans-serif" font-size="12" font-weight="700"></g>
+        <rect id="fromRing" x="0" y="0" width="50" height="50" fill="none" stroke="#1d4ed8" stroke-width="3.5" stroke-dasharray="6 4" style="display:none"/>
+        <g id="pcs"></g>
+        <g id="hits"></g>
+        <rect x="14" y="14" width="432" height="432" fill="none" stroke="#121212" stroke-width="3"/>
+        <g aria-hidden="true">
+          <g fill="#808080"><circle cx="52" cy="474" r="3"/><circle cx="62" cy="474" r="3"/><circle cx="72" cy="474" r="3"/><circle cx="57" cy="465" r="3"/><circle cx="67" cy="465" r="3"/><circle cx="57" cy="483" r="3"/><circle cx="67" cy="483" r="3"/></g>
+          <g id="beep" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"><path d="M86 464 Q92 474 86 484"/><path d="M94 459 Q102 474 94 489"/></g>
+          <text x="112" y="479" fill="#ffffff" font-family="Archivo, sans-serif" font-size="13" font-weight="600">Buzzer</text>
+          <text x="230" y="479" text-anchor="middle" fill="#ffffff" font-family="Archivo, sans-serif" font-size="13" font-weight="600">ESP32 cable</text>
+        </g>
+        <g class="hbtn" id="btnNew" role="button" tabindex="0" aria-label="New game button on the board">
+          <rect x="300" y="452" width="150" height="46" rx="6"/>
+          <circle cx="424" cy="474" r="14" fill="#ffffff"/>
+          <circle class="cap" cx="424" cy="474" r="9" fill="#ffffff" stroke="#121212" stroke-width="2.5"/>
+          <text x="402" y="479" text-anchor="end" fill="#ffffff" font-family="Archivo, sans-serif" font-size="13" font-weight="600">New game</text>
+        </g>
+      </svg>
+    </div>
+
+    <div class="phonecol">
+      <div class="phone" role="group" aria-label="Phone app mock">
+        <div class="notch"></div>
+        <div class="ph-screen">
+          <div class="ph-top"><svg aria-hidden="true"><use href="#i-bt"/></svg><span>Smart chess board</span></div>
+          <p class="ph-conn">Connected over Bluetooth</p>
+          <p class="ph-turn" id="phTurn">White to move</p>
+          <p class="ph-msg" id="phMsg" data-k="none" aria-live="polite"><span class="sw"></span><span id="phMsgT"></span></p>
+          <p class="ph-last" id="phLast"></p>
+          <div class="ph-promo" id="phPromo" hidden>
+            <p class="ph-h" style="border-top:0;padding-top:0">Promote to</p>
+            <div class="ph-row" style="margin-top:6px">
+              <button type="button" class="btn" data-pc="Q">Queen</button>
+              <button type="button" class="btn" data-pc="R">Rook</button>
+              <button type="button" class="btn" data-pc="B">Bishop</button>
+              <button type="button" class="btn" data-pc="N">Knight</button>
+            </div>
+          </div>
+          <p class="ph-h">Moves</p>
+          <ol class="ph-moves" id="phMoves"></ol>
+          <div class="ph-row">
+            <button type="button" class="btn" id="phNew">New game</button>
+            <button type="button" class="btn" id="phUndo">Undo</button>
+          </div>
+        </div>
+      </div>
+      <p class="ph-note">The board sends each event to the phone. New game, promotion and undo go back to the board.</p>
+    </div>
+
+    <div class="controls">
+      <p>Tap a piece on the board to lift it, then tap a lit square to move it there. Tap it again to put it back. Arrow keys and Enter work too. These buttons load positions that show the other lights.</p>
+      <ul class="btns" aria-label="Demo positions">
+        <li><button type="button" class="btn" data-scene="start">Play from the start</button></li>
+        <li><button type="button" class="btn" data-scene="illegal">Illegal move</button></li>
+        <li><button type="button" class="btn" data-scene="check">Check</button></li>
+        <li><button type="button" class="btn" data-scene="castle">Castling</button></li>
+        <li><button type="button" class="btn" data-scene="ep">En passant</button></li>
+        <li><button type="button" class="btn" data-scene="promo">Promotion</button></li>
+        <li><button type="button" class="btn" data-scene="mate">Checkmate</button></li>
+        <li><button type="button" class="btn" data-scene="stale">Stalemate</button></li>
+      </ul>
+      <ul class="legend">
+        <li><span class="sw go"></span><span>Blue: a square the lifted piece can move to.</span></li>
+        <li><span class="sw act"></span><span>Yellow: finish the move. That's the castling rook, or the pawn taken en passant.</span></li>
+        <li><span class="sw bad"></span><span>Red: an illegal square (it blinks), or a king in check.</span></li>
+      </ul>
+      <p class="muted" style="margin-top:12px;font-size:.95rem">The plan sets red for illegal moves and check. Blue and yellow are picks for this page. The LEDs can show any colour.</p>
+    </div>
+  </div>
+</section>
+<section class="band">
+  <div class="wrap">
+    <div class="text">
+      <h2>It knows the rules and shows them in light</h2>
+      <p class="text">It's for two players on one board, and an ESP32 runs it.</p>
+      <ul class="ilist">
+        <li><span class="tile t-blue"><svg aria-hidden="true"><use href="#i-lift"/></svg></span><p>Lift a piece and the squares it can legally move to light up.</p></li>
+        <li><span class="tile t-red"><svg aria-hidden="true"><use href="#i-illegal"/></svg></span><p>Put it on an illegal square and that square blinks red until you put it back.</p></li>
+        <li><span class="tile t-red"><svg aria-hidden="true"><use href="#i-check"/></svg></span><p>In check, the king's square turns red. Checkmate and stalemate each get their own light pattern and buzzer sound.</p></li>
+        <li><span class="tile t-ochre"><svg aria-hidden="true"><use href="#i-rook"/></svg></span><p>It handles castling, en passant and promotion. A pawn becomes a queen unless you pick another piece in the phone app.</p></li>
+        <li><span class="tile t-grey"><svg aria-hidden="true"><use href="#i-turn"/></svg></span><p>It knows whose turn it is, and it won't take a move from the wrong side.</p></li>
+        <li><span class="tile t-blue"><svg aria-hidden="true"><use href="#i-phone"/></svg></span><p>The phone app shows the last move, whose turn it is, the move list, and messages like "Check" or "Illegal: king would be in check". If no phone is connected, the board still works with just its lights and buzzer.</p></li>
+      </ul>
+    </div>
+  </div>
+</section>
+</section>
+<section class="tabpanel" id="panel-how" role="tabpanel" aria-labelledby="tab-how" tabindex="0" hidden>
+<section class="band">
+  <div class="wrap">
+    <h2>Each square has a magnet sensor under it</h2>
+    <div class="text">
+      <p>Every piece has a magnet glued under its base. Every square has a reed switch under the top sheet. Stand a piece on a square and its magnet closes that square's switch.</p>
+      <p>There's one catch. The board knows a square has something on it, but not which piece. So every game starts from the normal setup, and the board follows each move from there. If someone knocks a piece over, the board waits until the position matches again.</p>
+    </div>
+    <div class="cut3" id="cut3" hidden>
+      <p class="cut3-help" id="cut3Help">One square cut in half. Tap a part or its name to read about it. To turn the square, press Turn it, then drag with one finger or the mouse.</p>
+      <div class="cut3-wrap" id="cut3Wrap">
+        <svg class="cut3-lines" id="cut3Lines" aria-hidden="true"></svg>
+        <div class="cut3-labs" id="cut3Labs"></div>
+      </div>
+      <p class="cut3-info" id="cut3Info" aria-live="polite"></p>
+      <div class="cut3-ctl">
+        <label class="v3slider cut3-ex">Exploded view <input type="range" id="cut3Ex" min="0" max="100" value="0"></label>
+        <div class="btns">
+          <button type="button" class="btn" id="cut3Lift">Lift the piece</button>
+          <button type="button" class="btn" id="cut3Turn" aria-pressed="false">Turn it</button>
+          <button type="button" class="btn" id="cut3Reset">Reset view</button>
+          <button type="button" class="btn" id="cut3Flat" aria-expanded="false" aria-controls="cutFlat">Flat drawing</button>
+        </div>
+      </div>
+    </div>
+    <figure class="fig-wide" id="cutFlat">
+      <svg class="dg" viewBox="0 0 600 440" role="img" aria-label="Cross-section through one square: a piece with a magnet under its felt base, the top sheet, and under it a reed switch, a diode and an LED, with row, column and LED wires above the base">
+        <line class="w" x1="70" y1="34" x2="290" y2="34"/><line class="w" x1="70" y1="26" x2="70" y2="42"/><line class="w" x1="290" y1="26" x2="290" y2="42"/>
+        <text x="180" y="22" text-anchor="middle" class="b">One square, 5 cm</text>
+        <circle cx="180" cy="96" r="24" fill="#fff" stroke="#121212" stroke-width="3"/>
+        <path d="M150 188 C152 152 165 137 168 124 L192 124 C195 137 208 152 210 188 Z" fill="#fff" stroke="#121212" stroke-width="3" stroke-linejoin="round"/>
+        <ellipse cx="180" cy="124" rx="27" ry="6" fill="#fff" stroke="#121212" stroke-width="3"/>
+        <rect x="130" y="184" width="100" height="20" rx="5" fill="#fff" stroke="#121212" stroke-width="3"/>
+        <rect x="157" y="190" width="46" height="14" rx="3" fill="#808080" stroke="#121212" stroke-width="2.5"/>
+        <rect x="130" y="204" width="100" height="6" fill="#121212"/>
+        <path class="dash" d="M165 211 C150 232 120 238 104 246"/>
+        <path class="dash" d="M195 211 C205 232 196 240 150 246"/>
+        <rect x="20" y="210" width="310" height="26" fill="#fdf3dc" stroke="#121212" stroke-width="3"/>
+        <rect x="167" y="237" width="26" height="13" rx="2" fill="#fff" stroke="#121212" stroke-width="2"/>
+        <rect x="175" y="240" width="10" height="7" fill="#1d4ed8"/>
+        <rect x="156" y="250" width="48" height="5" fill="#121212"/>
+        <rect x="64" y="240" width="88" height="18" rx="9" fill="#e8eefd" stroke="#121212" stroke-width="2.5"/>
+        <line x1="46" y1="247" x2="114" y2="247" stroke="#121212" stroke-width="2.5"/>
+        <line x1="104" y1="251" x2="166" y2="251" stroke="#121212" stroke-width="2.5"/>
+        <path class="w" d="M166 251 L166 264 L222 264 L222 249 L230 249"/>
+        <rect x="230" y="243" width="34" height="12" rx="3" fill="#d99400" stroke="#121212" stroke-width="2"/>
+        <rect x="255" y="243" width="7" height="12" fill="#121212"/>
+        <path class="w" d="M264 249 L306 249 L306 300 L340 300"/>
+        <path class="w" d="M46 247 L46 325 L340 325"/>
+        <path d="M174 255 V346 H340 M180 255 V350 H340 M186 255 V354 H340" stroke="#808080" stroke-width="1.8" fill="none"/>
+        <rect x="20" y="236" width="14" height="134" fill="#efefef" stroke="#121212" stroke-width="2.5"/>
+        <rect x="316" y="236" width="14" height="134" fill="#efefef" stroke="#121212" stroke-width="2.5"/>
+        <rect x="20" y="370" width="310" height="22" fill="#efefef" stroke="#121212" stroke-width="3"/>
+        <line class="thin" x1="205" y1="92" x2="344" y2="92"/><text x="350" y="97">Piece</text>
+        <line class="thin" x1="203" y1="196" x2="260" y2="160"/><line class="thin" x1="260" y1="160" x2="344" y2="160"/><text x="350" y="165">Magnet, about 10 x 3 mm</text>
+        <line class="thin" x1="228" y1="207" x2="268" y2="190"/><line class="thin" x1="268" y1="190" x2="344" y2="190"/><text x="350" y="195">Felt base</text>
+        <line class="thin" x1="332" y1="220" x2="344" y2="220"/><text x="350" y="225">Top sheet, 3 to 6 mm</text>
+        <line class="thin" x1="194" y1="239.5" x2="344" y2="239.5"/><text x="350" y="249">LED, centred</text>
+        <line class="thin" x1="262" y1="258" x2="276" y2="270"/><line class="thin" x1="276" y1="270" x2="344" y2="270"/><text x="350" y="272">Diode, black band</text><text x="350" y="289">toward the row</text>
+        <text x="350" y="306">Row wire</text>
+        <text x="350" y="331">Column wire</text>
+        <text x="350" y="356">LED power and data</text>
+        <line class="thin" x1="331" y1="381" x2="344" y2="381"/><text x="350" y="386">Base, room for wiring</text>
+        <line class="thin" x1="96" y1="260" x2="96" y2="410"/><text x="96" y="430">Reed switch, normally open</text>
+      </svg>
+      <figcaption>One square cut in half, not to scale. The gaps under the sheet are a sketch. The first build step finds the magnet and sheet thickness that switch on one square and not from the next.</figcaption>
+    </figure>
+  </div>
+</section>
+<section class="band">
+  <div class="wrap">
+    <div class="text">
+      <h2>Each square is 5 cm, so the board is 40 cm across</h2>
+      <p class="text">Add a border around that for the button and the ESP32 cable. That's a normal size for a home set. Pick the pieces first, and check their bases fit inside a square with room to spare.</p>
+      <svg class="dg" style="max-width:420px" viewBox="0 0 380 340" role="img" aria-label="Board size: a 40 centimetre playing area of 5 centimetre squares, with a border for the button and the ESP32 cable">
+        <line class="w" x1="40" y1="22" x2="280" y2="22"/><line class="w" x1="40" y1="14" x2="40" y2="30"/><line class="w" x1="280" y1="14" x2="280" y2="30"/>
+        <text x="160" y="14" text-anchor="middle" class="b">40 cm</text>
+        <rect x="26" y="34" width="268" height="290" rx="8" fill="#121212"/>
+        <g id="sizeSq"></g>
+        <rect x="250" y="40" width="30" height="30" fill="none" stroke="#1d4ed8" stroke-width="4"/>
+        <line class="w" x1="300" y1="40" x2="300" y2="70"/><line class="w" x1="293" y1="40" x2="307" y2="40"/><line class="w" x1="293" y1="70" x2="307" y2="70"/>
+        <text x="313" y="61" class="b">5 cm</text>
+        <circle cx="262" cy="302" r="8" fill="#fff"/>
+        <path d="M160 318 V336" stroke="#808080" stroke-width="7" stroke-linecap="round"/>
+        <line class="thin" x1="294" y1="302" x2="306" y2="302"/>
+        <text x="312" y="298" class="sm">border for</text>
+        <text x="312" y="315" class="sm">button and</text>
+        <text x="312" y="332" class="sm">cable</text>
+      </svg>
+    </div>
+  </div>
+</section>
+<section class="band">
+  <div class="wrap">
+    <h2>A turn is just lifts and placements</h2>
+    <p class="text">The board only sees squares going empty and full. So the code reads a turn as a piece coming up and a piece going down.</p>
+    <div class="flow">
+      <div class="frow">
+        <div class="fhead"><span class="tile t-blue"><svg aria-hidden="true"><use href="#i-lift"/></svg></span><h3>You lift a piece</h3></div>
+        <ul class="fout">
+          <li>If it belongs to the side to move, its legal squares light up.</li>
+          <li>If it's an opponent's piece, the board treats it as the start of a capture.</li>
+        </ul>
+      </div>
+      <div class="frow">
+        <div class="fhead"><span class="tile t-blue"><svg aria-hidden="true"><use href="#i-place"/></svg></span><h3>You put it down</h3></div>
+        <ul class="fout">
+          <li>On a lit square, the move is made, the lights go off and the turn passes.</li>
+          <li>Back where it came from, nothing happens.</li>
+          <li>Anywhere else, the square blinks red. The board waits until it matches the last good position.</li>
+        </ul>
+      </div>
+      <div class="frow">
+        <div class="fhead"><span class="tile t-ochre"><svg aria-hidden="true"><use href="#i-rook"/></svg></span><h3>A special move</h3></div>
+        <ul class="fout">
+          <li>For castling, move the king two squares. The board then lights the rook's square and the square the rook goes to.</li>
+          <li>For en passant, the board lights the pawn you need to take off.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+</section>
+<section class="tabpanel" id="panel-wiring" role="tabpanel" aria-labelledby="tab-wiring" tabindex="0" hidden>
+<section class="band">
+  <div class="wrap">
+    <h2>64 switches share just 16 wires</h2>
+    <div class="text">
+      <p>The reed switches sit in an 8 x 8 grid, called a matrix. Each square has one reed switch and one diode in a row. The diode's black band points toward the row wire.</p>
+      <p>The 8 row wires go to ESP32 outputs. The firmware pulls one row LOW at a time. The 8 column wires go to ESP32 inputs, and a 10 kΩ pull-up holds each one HIGH. If a column reads LOW, the square where it meets the active row has a piece on it. The diodes stop false readings when lots of pieces are down. Pins 34, 35 and 39 are input-only on the ESP32 with no built-in pull-ups, which is one reason the pull-ups are outside the chip.</p>
+    </div>
+    <div class="fig-pair">
+      <figure>
+        <svg class="dg" viewBox="0 0 452 560" role="img" aria-label="Switch matrix: eight row wires from ESP32 pins 4, 13, 14, 16, 17, 18, 19 and 23; eight column wires with 10 kilo-ohm pull-ups to 3.3 volts going to pins 25, 26, 27, 32, 33, 34, 35 and 39; a switch and diode at every crossing">
+          <rect class="esp" x="10" y="96" width="104" height="452" rx="10"/>
+          <text class="b" x="62" y="124" text-anchor="middle">ESP32</text>
+          <text class="sm" x="18" y="156">Rows out</text>
+          <text class="sm" x="18" y="401">Columns in</text>
+          <line class="w" x1="140" y1="40" x2="392" y2="40"/>
+          <text x="132" y="45" text-anchor="end" class="b">3.3 V</text>
+          <text x="396" y="64" class="sm">10 kΩ</text><text x="396" y="80" class="sm">each</text>
+          <text x="404" y="152" class="sm">Row</text>
+          <g id="mx"></g>
+          <circle class="hl" cx="287" cy="279" r="11"/>
+        </svg>
+        <figcaption>The switch matrix. Pin numbers sit inside the ESP32. Each small mark at a crossing is one square's switch and diode. The blue ring is e4, drawn in detail next to it.</figcaption>
+      </figure>
+      <figure>
+        <svg class="dg" viewBox="0 0 360 300" role="img" aria-label="Square e4 in detail: column e wire, reed switch, diode with its band toward the row 4 wire">
+          <line class="w" x1="40" y1="44" x2="40" y2="280"/>
+          <text x="52" y="22" class="b">Column e, pin 33</text>
+          <text x="52" y="42" class="sm">held HIGH by its 10 kΩ pull-up</text>
+          <circle class="dot" cx="40" cy="96" r="5"/>
+          <line class="w" x1="40" y1="96" x2="84" y2="96"/>
+          <rect x="84" y="82" width="96" height="28" rx="14" fill="#e8eefd" stroke="#121212" stroke-width="2.5"/>
+          <line x1="84" y1="96" x2="128" y2="92" stroke="#121212" stroke-width="2.5"/>
+          <line x1="136" y1="100" x2="180" y2="96" stroke="#121212" stroke-width="2.5"/>
+          <text x="132" y="72" text-anchor="middle" class="b">Reed switch</text>
+          <text x="132" y="132" text-anchor="middle" class="sm">closes when a</text><text x="132" y="148" text-anchor="middle" class="sm">piece is on e4</text>
+          <path class="w" d="M180 96 L220 96 L220 150"/>
+          <polygon points="204,150 236,150 220,176" fill="#d99400" stroke="#121212" stroke-width="2.5" stroke-linejoin="round"/>
+          <line x1="202" y1="178" x2="238" y2="178" stroke="#121212" stroke-width="5"/>
+          <line class="w" x1="220" y1="178" x2="220" y2="236"/>
+          <text x="248" y="160" class="b">1N4148</text>
+          <text x="248" y="180" class="sm">band (bar) side</text>
+          <text x="248" y="197" class="sm">toward the row</text>
+          <line class="w" x1="16" y1="236" x2="344" y2="236"/>
+          <circle class="dot" cx="220" cy="236" r="5"/>
+          <text x="52" y="262" class="b">Row 4, pin 16</text>
+          <text x="52" y="282" class="sm">pulled LOW while it's being read</text>
+        </svg>
+        <figcaption>Square e4. While row 4 is LOW, a piece on e4 closes the switch and column e reads LOW. The diode stops current sneaking back through other squares.</figcaption>
+      </figure>
+    </div>
+
+    <h3 style="margin-top:44px">The LEDs get their own 5 V supply</h3>
+    <figure class="fig-wide" style="margin-top:10px">
+      <svg class="dg" viewBox="0 0 480 380" role="img" aria-label="Pin 5 goes through a 330 ohm resistor and a 74AHCT125 level shifter to the LED data input at a1. The 5 volt supply feeds both ends of the LED snake, with a 1000 microfarad capacitor across it. The ESP32 ground joins the LED ground. The buzzer is on pin 2 and the new game button on pin 15 to ground.">
+        <rect class="esp" x="10" y="20" width="110" height="350" rx="10"/>
+        <text class="b" x="65" y="48" text-anchor="middle">ESP32</text>
+        <text class="sm" x="65" y="68" text-anchor="middle">Bluetooth</text>
+        <text class="sm" x="65" y="84" text-anchor="middle">built in</text>
+        <text class="sm b" x="112" y="155" text-anchor="end">5</text>
+        <text class="sm b" x="112" y="255" text-anchor="end">GND</text>
+        <text class="sm b" x="112" y="285" text-anchor="end">2</text>
+        <text class="sm b" x="112" y="335" text-anchor="end">15</text>
+        <line class="w" x1="120" y1="150" x2="136" y2="150"/>
+        <rect x="136" y="143" width="46" height="14" rx="3" fill="#fdf3dc" stroke="#121212" stroke-width="2.5"/>
+        <text x="159" y="134" text-anchor="middle" class="sm b">330 Ω</text>
+        <line class="w" x1="182" y1="150" x2="190" y2="150"/>
+        <rect x="190" y="118" width="86" height="64" rx="6" class="box"/>
+        <text x="233" y="140" text-anchor="middle" class="sm b">74AHCT125</text>
+        <text x="233" y="157" text-anchor="middle" class="sm">level shifter</text>
+        <text x="233" y="174" text-anchor="middle" class="sm">on 5 V</text>
+        <line class="w" x1="276" y1="150" x2="296" y2="150"/>
+        <rect x="296" y="20" width="124" height="172" rx="8" fill="#e8eefd" stroke="#121212" stroke-width="3"/>
+        <text x="358" y="94" text-anchor="middle" class="b">64 LEDs</text>
+        <text x="358" y="114" text-anchor="middle" class="sm">snake, a1 to a8</text>
+        <text x="304" y="146" class="sm">data in</text>
+        <text x="304" y="162" class="sm">at a1</text>
+        <text x="414" y="50" text-anchor="end" class="sm">a8 end</text>
+        <text x="414" y="170" text-anchor="end" class="sm">a1 end</text>
+        <path class="w" d="M420 40 H444 M420 158 H444 M444 40 V306 M424 306 H444"/>
+        <path class="w" d="M420 56 H464 M420 174 H464 M464 56 V334 M424 334 H464" stroke-dasharray="7 5"/>
+        <circle class="dot" cx="444" cy="40" r="4"/><circle class="dot" cx="444" cy="158" r="4"/>
+        <circle class="dot" cx="464" cy="56" r="4"/><circle class="dot" cx="464" cy="174" r="4"/>
+        <text x="444" y="14" class="sm b" text-anchor="middle">5 V</text>
+        <line class="w" x1="444" y1="222" x2="451" y2="222"/>
+        <line x1="451" y1="211" x2="451" y2="233" stroke="#121212" stroke-width="3.5"/>
+        <path d="M459 211 Q455 222 459 233" stroke="#121212" stroke-width="3.5" fill="none"/>
+        <line class="w" x1="457" y1="222" x2="464" y2="222"/>
+        <circle class="dot" cx="444" cy="222" r="4"/><circle class="dot" cx="464" cy="222" r="4"/>
+        <text x="436" y="217" text-anchor="end" class="sm b">1000 µF</text>
+        <text x="436" y="234" text-anchor="end" class="sm">across the supply</text>
+        <rect x="300" y="290" width="124" height="60" rx="6" fill="#fdf3dc" stroke="#121212" stroke-width="3"/>
+        <text x="362" y="316" text-anchor="middle" class="b">5 V supply</text>
+        <text x="362" y="337" text-anchor="middle" class="sm">4 A or more</text>
+        <path class="w" d="M120 250 H464" stroke-dasharray="7 5"/>
+        <circle class="dot" cx="464" cy="250" r="4"/>
+        <text x="200" y="242" class="sm" text-anchor="middle">shared ground</text>
+        <line class="w" x1="120" y1="280" x2="162" y2="280"/>
+        <circle cx="176" cy="280" r="14" fill="#121212"/>
+        <path class="w" d="M190 280 H204 V296"/>
+        <path class="w" d="M196 296 H212 M199 301 H209 M202 306 H206"/>
+        <text x="222" y="286">Buzzer</text>
+        <line class="w" x1="120" y1="330" x2="149" y2="330"/>
+        <circle cx="152" cy="330" r="3.5" fill="#fff" stroke="#121212" stroke-width="2.5"/><circle cx="188" cy="330" r="3.5" fill="#fff" stroke="#121212" stroke-width="2.5"/>
+        <line class="w" x1="148" y1="318" x2="192" y2="318"/><line class="w" x1="170" y1="318" x2="170" y2="309"/>
+        <path class="w" d="M191 330 H204 V346"/>
+        <path class="w" d="M196 346 H212 M199 351 H209 M202 356 H206"/>
+        <text x="222" y="336">New game</text>
+      </svg>
+      <figcaption>Solid lines carry 5 V or signals, dashed lines are ground. The LED 5 V and ground come straight from the supply, fed in at both ends of the snake and never through the ESP32. The ESP32 ground and the LED ground must be joined. The button goes to ground and uses the ESP32's internal pull-up.</figcaption>
+    </figure>
+
+    <h3 style="margin-top:44px">Which pin does what (ESP32 DevKit v1)</h3>
+    <table class="text">
+      <thead><tr><th scope="col">Job</th><th scope="col">Pins</th></tr></thead>
+      <tbody>
+        <tr><td>Rows 1 to 8 (outputs)</td><td class="pins">4, 13, 14, 16, 17, 18, 19, 23</td></tr>
+        <tr><td>Columns a to h (inputs, external 10 kΩ pull-ups to 3.3 V)</td><td class="pins">25, 26, 27, 32, 33, 34, 35, 39</td></tr>
+        <tr><td>LED data (through 330 Ω and the level shifter)</td><td class="pins">5</td></tr>
+        <tr><td>Buzzer</td><td class="pins">2</td></tr>
+        <tr><td>Button (to ground, internal pull-up)</td><td class="pins">15 (new game)</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+<section class="band">
+  <div class="wrap two">
+    <div class="text">
+      <h2>The LEDs run in a snake, back and forth</h2>
+      <p>Cut 64 single LEDs off the strip and wire them in a snake. Go a1 to h1, then h2 back to a2, then a3 to h3, and on up to a8. Each LED sits centred under its square.</p>
+      <p>In the code, count rank r and file f from 0, so a1 is 0, 0. The LED number for a square is then:</p>
+      <p><code style="white-space:nowrap;font-size:15px">i = r * 8 + (r % 2 == 0 ? f : 7 - f)</code></p>
+      <p class="muted">At full white, 64 LEDs draw almost the whole 4 A, so the code caps the brightness. The 1000 µF capacitor sits across the LED power. The 330 Ω resistor and the level shifter keep the data line clean. The ESP32 sends 3.3 V and the strip wants 5 V. It often works without the level shifter, but the shifter stops flicker.</p>
+      <p><button type="button" class="btn" id="chase">Light them in order</button></p>
+    </div>
+    <figure style="margin-top:0">
+      <svg class="dg snake" id="snake" viewBox="0 0 460 456" role="img" aria-label="LED snake order: LED 1 at a1 to LED 8 at h1, LED 9 at h2 back to LED 16 at a2, ending with LED 64 at a8"></svg>
+      <figcaption>The numbers show each LED's place on the chain, 1 to 64. Data goes in at a1.</figcaption>
+    </figure>
+  </div>
+</section>
+</section>
+<section class="tabpanel" id="panel-app" role="tabpanel" aria-labelledby="tab-app" tabindex="0" hidden>
+<section class="band">
+  <div class="wrap">
+    <h2>Your phone does the talking, over Bluetooth</h2>
+    <div class="text">
+      <p>The board has no screen. A phone app shows the messages instead. It uses Bluetooth Low Energy (BLE), because the ESP32 has it built in, it needs no Wi-Fi router, and it works anywhere you take the board. Wi-Fi would only matter for online play, and that can come later.</p>
+    </div>
+    <div class="talk">
+      <div class="end">
+        <svg viewBox="0 0 120 120" aria-hidden="true"><rect x="4" y="4" width="112" height="112" rx="10" fill="#121212"/><g id="talkSq"></g></svg>
+        <span>The board</span>
+      </div>
+      <div>
+        <div class="m"><svg class="ar" aria-hidden="true"><use href="#arrow-r"/></svg><p><strong>Events go to the phone</strong>Move made (in chess notation), check, checkmate, stalemate, draw, and an illegal move with the reason.</p></div>
+        <div class="m"><svg class="ar" aria-hidden="true"><use href="#arrow-l"/></svg><p><strong>Commands come back</strong>New game, promotion choice and undo.</p></div>
+      </div>
+      <div class="end">
+        <svg viewBox="0 0 120 120" aria-hidden="true"><use href="#i-phone" x="10" y="10" width="100" height="100"/></svg>
+        <span>The phone</span>
+      </div>
+    </div>
+    <ul class="ilist" style="margin-top:28px;max-width:66ch">
+      <li><span class="tile t-blue"><svg aria-hidden="true"><use href="#i-laptop"/></svg></span><p>The first version is a web page that uses Web Bluetooth in Chrome on Android, so there's nothing to install. iPhone Safari doesn't support Web Bluetooth, so an iPhone would need an app.</p></li>
+      <li><span class="tile t-blue"><svg aria-hidden="true"><use href="#i-bt"/></svg></span><p>The ESP32 shows up as "Smart chess board". It has one BLE service with two parts: a notify characteristic that sends events, and a write characteristic that takes commands.</p></li>
+      <li><span class="tile t-grey"><svg aria-hidden="true"><use href="#i-phone"/></svg></span><p>Later the app can add clocks and play against the computer.</p></li>
+    </ul>
+  </div>
+</section>
+</section>
+<section class="tabpanel" id="panel-parts" role="tabpanel" aria-labelledby="tab-parts" tabindex="0" hidden>
+<section class="band">
+  <div class="wrap">
+    <div class="text">
+      <h2>You already have three of the parts</h2>
+      <p>The ESP32, the Arduino Uno and the LED strip are already on your bench, so they start ticked. Tick the rest as you get them. The ticks stay saved in this browser, and the total below only counts what you haven't ticked.</p>
+      <ul class="kit" aria-label="The main parts">
+        <li><span class="tile t-blue"><svg aria-hidden="true"><use href="#i-reed"/></svg></span>Reed switch</li>
+        <li><span class="tile t-ochre"><svg aria-hidden="true"><use href="#i-diode"/></svg></span>Diode</li>
+        <li><span class="tile t-grey"><svg aria-hidden="true"><use href="#i-disc"/></svg></span>Magnet</li>
+        <li><span class="tile t-blue"><svg aria-hidden="true"><use href="#i-led"/></svg></span>LED</li>
+        <li><span class="tile t-blue"><svg aria-hidden="true"><use href="#i-chip"/></svg></span>ESP32</li>
+        <li><span class="tile t-ochre"><svg aria-hidden="true"><use href="#i-power"/></svg></span>5 V supply</li>
+        <li><span class="tile t-grey"><svg aria-hidden="true"><use href="#i-buzz"/></svg></span>Buzzer</li>
+        <li><span class="tile t-grey"><svg aria-hidden="true"><use href="#i-button"/></svg></span>Button</li>
+      </ul>
+    </div>
+    <h3 class="ptitle">Parts and prices</h3>
+    <div class="tscroll">
+      <table class="parts">
+        <thead><tr><th scope="col">Have it</th><th scope="col">Part</th><th scope="col">Product on colgroad.com</th><th scope="col" class="num">Price</th><th scope="col" class="num">Need</th><th scope="col" class="num">Line total</th></tr></thead>
+        <tbody id="partsBody"></tbody>
+      </table>
+    </div>
+    <div class="sum">
+      <p class="total" id="ptotal" aria-live="polite"></p>
+      <p class="muted" id="powned"></p>
+      <p class="tally" id="tally" aria-live="polite"></p>
+      <p class="note">Prices from colgroad.com, checked 21 December 2026. They change, so check before you order. Delivery is a flat Rs 350 across Pakistan (as listed on the product pages) and isn't in the total.</p>
+      <h3>Not found on colgroad.com</h3>
+      <ul class="nf">
+        <li>Reed switches, normally open (the only reed listing is a wired magnetic door sensor, out of stock, which is the wrong kind for this board)</li>
+        <li>WS2812B LED strip (you already have one)</li>
+        <li>74AHCT125 level shifter (the 74126 in the table is a substitute)</li>
+      </ul>
+      <p class="muted">The top sheet, base and chess set weren't looked up there.</p>
+    </div>
+  </div>
+</section>
+</section>
+<section class="tabpanel" id="panel-build" role="tabpanel" aria-labelledby="tab-build" tabindex="0" hidden>
+<section class="band">
+  <div class="wrap two">
+    <div class="steps">
+      <h2>Start with one square, then build up</h2>
+      <ul class="ilist">
+        <li><span class="tile t-grey"><svg aria-hidden="true"><use href="#i-magnet"/></svg></span><div><h3>Test one square first</h3><p>Put a reed switch under your top sheet. Slide a piece with a magnet over it and check it switches through the sheet. Try different magnets and sheet thicknesses until it switches every time on its own square, and never from the next one. This step decides everything else.</p></div></li>
+        <li><span class="tile t-grey"><svg aria-hidden="true"><use href="#i-bread"/></svg></span><div><h3>Then one row and the LEDs on a breadboard</h3><p>Wire 8 switches with their diodes, plus 8 LEDs. A test sketch prints the grid to the serial monitor and lights a square when a piece is on it.</p></div></li>
+        <li><span class="tile t-blue"><svg aria-hidden="true"><use href="#i-grid"/></svg></span><div><h3>Then the full grid under the board</h3><p>Wire all 64 squares and run the same test sketch on every one.</p></div></li>
+        <li><span class="tile t-blue"><svg aria-hidden="true"><use href="#i-chip"/></svg></span><div><h3>Then flash the chess code</h3><p>That's the rules, the lights and the buzzer.</p></div></li>
+        <li><span class="tile t-blue"><svg aria-hidden="true"><use href="#i-phone"/></svg></span><div><h3>Last, the phone app</h3><p>Over Bluetooth, with messages, the move list, promotion choice and new game. Later it can add clocks and play against the computer.</p></div></li>
+      </ul>
+    </div>
+    <div class="text">
+      <h2>The code is Arduino C++ on the ESP32</h2>
+      <p>It uses the Arduino framework, built in the Arduino IDE or PlatformIO. FastLED drives the LEDs and NimBLE-Arduino handles Bluetooth.</p>
+      <p>The chess rules engine is written for this board in C++. It gets tested on the laptop first, with perft. Those are the standard move-count tests: the engine counts every position it can reach a few moves deep and compares the totals with known answers. Then it goes on the ESP32.</p>
+      <div class="fw">
+        <div class="end"><span class="tile t-grey"><svg aria-hidden="true"><use href="#i-laptop"/></svg></span><p>On the laptop, perft tests check the rules engine.</p></div>
+        <svg class="ar" aria-hidden="true"><use href="#arrow-r"/></svg>
+        <div class="end"><span class="tile t-blue"><svg aria-hidden="true"><use href="#i-chip"/></svg></span><p>On the ESP32, it runs the rules, lights, buzzer and Bluetooth.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+</section>
+</main>
+
+<footer class="pagefoot">
+  <div class="wrap"><p>This page follows the smart chess board build plan: two players, one board, an ESP32 and a phone over Bluetooth.</p></div>
+</footer>
+
+<script>
+{
+const NS='http://www.w3.org/2000/svg';
+const $=s=>document.querySelector(s);
+const FILES='abcdefgh';
+const RM=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+const NAMES={p:'pawn',n:'knight',b:'bishop',r:'rook',q:'queen',k:'king'};
+const LIGHT='#f1d3a1',DARK='#b97a45';
+const isW=p=>p!==''&&p===p.toUpperCase();
+const sqName=i=>FILES[i&7]+((i>>3)+1);
+const sqIdx=n=>(+n[1]-1)*8+FILES.indexOf(n[0]);
+const cap1=s=>s[0].toUpperCase()+s.slice(1);
+
+/* ---------- rules ---------- */
+function parse(fen){const [p,t,c,e]=fen.split(' ');const b=Array(64).fill('');let r=7,f=0;
+  for(const ch of p){if(ch==='/'){r--;f=0}else if(ch>='1'&&ch<='8')f+=+ch;else{b[r*8+f]=ch;f++}}
+  return{b,w:t==='w',c:(!c||c==='-')?'':c,ep:(e&&e!=='-')?sqIdx(e):-1}}
+const KN=[[1,2],[2,1],[2,-1],[1,-2],[-1,-2],[-2,-1],[-2,1],[-1,2]];
+const KG=[[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1],[0,-1],[1,-1]];
+const ORT=[[1,0],[-1,0],[0,1],[0,-1]],DIA=[[1,1],[1,-1],[-1,1],[-1,-1]];
+const on=(r,f)=>r>=0&&r<8&&f>=0&&f<8;
+function attacked(b,sq,byW){
+  if(sq<0)return false;
+  const r=sq>>3,f=sq&7,P=byW?'P':'p',pr=byW?r-1:r+1;
+  for(const df of[-1,1])if(on(pr,f+df)&&b[pr*8+f+df]===P)return true;
+  const N=byW?'N':'n';for(const[dr,df]of KN)if(on(r+dr,f+df)&&b[(r+dr)*8+f+df]===N)return true;
+  const K=byW?'K':'k';for(const[dr,df]of KG)if(on(r+dr,f+df)&&b[(r+dr)*8+f+df]===K)return true;
+  const Q=byW?'Q':'q';
+  const slide=(dirs,a)=>{for(const[dr,df]of dirs){let rr=r+dr,ff=f+df;while(on(rr,ff)){const q=b[rr*8+ff];if(q){if(q===a||q===Q)return true;break}rr+=dr;ff+=df}}return false};
+  return slide(ORT,byW?'R':'r')||slide(DIA,byW?'B':'b');
+}
+const kingSq=(b,w)=>b.indexOf(w?'K':'k');
+function pseudo(pos,s){
+  const b=pos.b,p=b[s];if(!p)return[];
+  const w=isW(p),t=p.toLowerCase(),r=s>>3,f=s&7,out=[];
+  const own=q=>q!==''&&isW(q)===w;
+  const add=(to,flag)=>out.push({from:s,to,flag:flag||''});
+  if(t==='p'){
+    const d=w?1:-1,r1=r+d,last=w?7:0;
+    if(on(r1,f)&&!b[r1*8+f]){add(r1*8+f,r1===last?'promo':'');if(r===(w?1:6)&&!b[(r+2*d)*8+f])add((r+2*d)*8+f,'double')}
+    for(const df of[-1,1]){if(!on(r1,f+df))continue;const to=r1*8+f+df;
+      if(b[to]&&!own(b[to]))add(to,r1===last?'promo':'');else if(to===pos.ep&&!b[to])add(to,'ep')}
+  }else if(t==='n'||t==='k'){
+    for(const[dr,df]of(t==='n'?KN:KG)){if(!on(r+dr,f+df))continue;const to=(r+dr)*8+f+df;if(!own(b[to]))add(to)}
+    if(t==='k'&&s===(w?4:60)&&!attacked(b,s,!w)){
+      const R=w?'R':'r';
+      if(pos.c.includes(w?'K':'k')&&!b[s+1]&&!b[s+2]&&b[s+3]===R&&!attacked(b,s+1,!w)&&!attacked(b,s+2,!w))add(s+2,'castleK');
+      if(pos.c.includes(w?'Q':'q')&&!b[s-1]&&!b[s-2]&&!b[s-3]&&b[s-4]===R&&!attacked(b,s-1,!w)&&!attacked(b,s-2,!w))add(s-2,'castleQ');
+    }
+  }else{
+    const dirs=t==='r'?ORT:t==='b'?DIA:ORT.concat(DIA);
+    for(const[dr,df]of dirs){let rr=r+dr,ff=f+df;while(on(rr,ff)){const to=rr*8+ff;if(own(b[to]))break;add(to);if(b[to])break;rr+=dr;ff+=df}}
+  }
+  return out;
+}
+function apply(pos,m){
+  const b=pos.b.slice(),p=b[m.from],w=isW(p);
+  b[m.to]=p;b[m.from]='';
+  if(m.flag==='ep')b[m.to+(w?-8:8)]='';
+  if(m.flag==='castleK'){b[m.from+1]=b[m.from+3];b[m.from+3]=''}
+  if(m.flag==='castleQ'){b[m.from-1]=b[m.from-4];b[m.from-4]=''}
+  if(m.flag==='promo')b[m.to]=w?'Q':'q';
+  let c=pos.c;
+  if(p==='K')c=c.replace('K','').replace('Q','');
+  if(p==='k')c=c.replace('k','').replace('q','');
+  const corner={0:'Q',7:'K',56:'q',63:'k'};
+  for(const s of[m.from,m.to])if(corner[s])c=c.replace(corner[s],'');
+  return{b,w:!pos.w,c,ep:m.flag==='double'?(m.from+m.to)/2:-1};
+}
+function legal(pos,s){
+  const p=pos.b[s];if(!p||isW(p)!==pos.w)return[];
+  return pseudo(pos,s).filter(m=>{const n=apply(pos,m);return!attacked(n.b,kingSq(n.b,pos.w),!pos.w)});
+}
+const inCheck=pos=>attacked(pos.b,kingSq(pos.b,pos.w),!pos.w);
+function hasAny(pos){for(let s=0;s<64;s++){const p=pos.b[s];if(p&&isW(p)===pos.w&&legal(pos,s).length)return true}return false}
+function note(pos,m){
+  if(m.flag==='castleK')return'O-O';if(m.flag==='castleQ')return'O-O-O';
+  const p=pos.b[m.from],t=p.toLowerCase(),x=pos.b[m.to]||m.flag==='ep';
+  let s=(t==='p'?'':p.toUpperCase())+sqName(m.from)+(x?'x':'-')+sqName(m.to);
+  if(m.flag==='promo')s+='=Q';if(m.flag==='ep')s+=' ep';return s;
+}
+
+/* ---------- demo positions ---------- */
+const SCENES={
+  start:{fen:'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq -',moves:[]},
+  illegal:{fen:'rnbqk2r/pppp1ppp/5n2/4p3/1b2P3/3P4/PPPN1PPP/R1BQKBNR w KQkq -',moves:['e2-e4','e7-e5','d2-d3','Bf8-b4+','Nb1-d2','Ng8-f6'],lift:11,tryTo:21},
+  check:{fen:'r1bqkbnr/pppp1Bpp/2n5/4p3/4P3/8/PPPP1PPP/RNBQK1NR b KQkq -',moves:['e2-e4','e7-e5','Bf1-c4','Nb8-c6','Bc4xf7+']},
+  castle:{fen:'r3k2r/pppq1ppp/2npbn2/2b1p3/2B1P3/2NPBN2/PPPQ1PPP/R3K2R w KQkq -',moves:null,lift:4},
+  ep:{fen:'rnbqkbnr/ppp1p1pp/8/3pPp2/8/8/PPPP1PPP/RNBQKBNR w KQkq f6',moves:['e2-e4','d7-d5','e4-e5','f7-f5'],lift:36},
+  promo:{fen:'4k3/1P6/8/8/8/8/6PP/6K1 w - -',moves:null,lift:49},
+  mate:{fen:'r1bqkb1r/pppp1Qpp/2n2n2/4p3/2B1P3/8/PPPP1PPP/RNB1K1NR b KQkq -',moves:['e2-e4','e7-e5','Bf1-c4','Nb8-c6','Qd1-h5','Ng8-f6','Qh5xf7#']},
+  stale:{fen:'7k/5Q2/6K1/8/8/8/8/8 b - -',moves:null}
+};
+
+/* ---------- board drawing ---------- */
+const X=f=>14+f*54,Y=r=>14+(7-r)*54;
+const leds=[],pcs=[],hits=[];
+(function build(){
+  const sqs=$('#sqs'),lg=$('#leds'),lb=$('#labels'),pg=$('#pcs'),hg=$('#hits');
+  for(let i=0;i<64;i++){
+    const r=i>>3,f=i&7,x=X(f),y=Y(r),light=(r+f)%2===1;
+    const s=document.createElementNS(NS,'rect');
+    s.setAttribute('x',x);s.setAttribute('y',y);s.setAttribute('width',54);s.setAttribute('height',54);s.setAttribute('fill',light?LIGHT:DARK);sqs.appendChild(s);
+    const l=document.createElementNS(NS,'rect');
+    l.setAttribute('x',x);l.setAttribute('y',y);l.setAttribute('width',54);l.setAttribute('height',54);l.setAttribute('class','led');lg.appendChild(l);leds.push(l);
+    if(f===0){const t=document.createElementNS(NS,'text');t.setAttribute('x',x+4);t.setAttribute('y',y+14);t.setAttribute('fill','#121212');t.textContent=r+1;lb.appendChild(t)}
+    if(r===0){const t=document.createElementNS(NS,'text');t.setAttribute('x',x+50);t.setAttribute('y',y+50);t.setAttribute('text-anchor','end');t.setAttribute('fill','#121212');t.textContent=FILES[f];lb.appendChild(t)}
+    const u=document.createElementNS(NS,'use');
+    u.setAttribute('x',x+7);u.setAttribute('y',y+7);u.setAttribute('width',40);u.setAttribute('height',40);u.style.display='none';pg.appendChild(u);pcs.push(u);
+    const h=document.createElementNS(NS,'rect');
+    h.setAttribute('x',x+2);h.setAttribute('y',y+2);h.setAttribute('width',50);h.setAttribute('height',50);h.setAttribute('class','hit');
+    h.setAttribute('role','button');h.setAttribute('tabindex',i===12?'0':'-1');h.dataset.i=i;hg.appendChild(h);hits.push(h);
+  }
+})();
+
+/* ---------- state ---------- */
+let S={};
+const T={timers:[],blink:-1,flash:null};
+function later(fn,ms){const id=setTimeout(fn,ms);T.timers.push(id);return id}
+function clearT(){T.timers.forEach(id=>{clearTimeout(id);clearInterval(id)});T.timers=[];T.blink=-1;T.flash=null}
+const lastMove=()=>S.moves.length?S.moves[S.moves.length-1]:'';
+function setLast(v){if(S.moves.length)S.moves[S.moves.length-1]=v}
+
+function status(){
+  const chk=inCheck(S),any=hasAny(S);
+  if(!any){
+    S.over=chk?'mate':'stale';
+    S.msg=chk?`Checkmate. ${S.w?'Black':'White'} wins.`:'Stalemate. The game is a draw.';
+    if(chk&&lastMove())setLast(lastMove().replace(/[+#]$/,'')+'#');
+  }else{
+    S.over='';
+    if(chk){S.msg='Check.';if(lastMove()&&!/[+#]$/.test(lastMove()))setLast(lastMove()+'+')}
+  }
+  return chk;
+}
+function beep(){const g=$('#beep');g.classList.add('on');later(()=>g.classList.remove('on'),650)}
+function pattern(){
+  beep();
+  if(RM)return;
+  const col=S.over==='mate'?'bad':'act';let n=0;T.flash=col;
+  const id=setInterval(()=>{n++;T.flash=(n%2)?null:col;if(n>=6){clearInterval(id);T.flash=null}render()},300);
+  T.timers.push(id);
+}
+function lift(s){
+  const p=S.b[s],ms=legal(S,s),nm=NAMES[p.toLowerCase()];
+  S.lifted=s;
+  if(ms.length)S.msg=`${cap1(nm)} on ${sqName(s)} lifted. ${ms.length} square${ms.length>1?'s':''} lit.`;
+  else if(pseudo(S,s).length)S.msg=inCheck(S)?`Check. The ${nm} can't help.`:'Illegal: king would be in check.';
+  else S.msg=`The ${nm} has no legal move.`;
+}
+function snap(){const c=Object.assign({},S);delete c.hist;return JSON.parse(JSON.stringify(c))}
+function loadScene(k){
+  clearT();
+  const sc=SCENES[k],p=parse(sc.fen);
+  S={b:p.b,w:p.w,c:p.c,ep:p.ep,lifted:-1,moves:sc.moves?sc.moves.slice():[],setup:!sc.moves,msg:'',pending:null,promoSq:-1,promoIdx:0,over:'',scene:k,hist:[]};
+  status();
+  if(k==='start')S.msg='New game. Lift a white piece.';
+  if(k==='check')S.msg='Check. Lift the black king.';
+  if(sc.lift!=null)lift(sc.lift);
+  if(k==='castle')S.msg='King lifted. The squares two steps away are castling.';
+  if(k==='ep')S.msg='Pawn lifted. f6 takes en passant.';
+  if(k==='promo')S.msg='Pawn lifted. b8 promotes.';
+  render();
+  if(k==='illegal'){S.msg='Knight lifted. Watch it go on f3.';render();later(()=>tap(sc.tryTo),1200)}
+  if(k==='mate'||k==='stale')pattern();
+}
+function commit(next,nt){
+  Object.assign(S,{b:next.b,w:next.w,c:next.c,ep:next.ep,pending:null,lifted:-1,msg:'The move is made and the lights go off.'});
+  S.moves.push(nt);
+  status();
+  if(S.over)pattern();
+}
+function move(m){
+  S.hist.push(snap());if(S.hist.length>40)S.hist.shift();
+  const nt=note(S,m),next=apply(S,m);
+  S.lifted=-1;S.promoSq=-1;
+  if(m.flag==='castleK'||m.flag==='castleQ'){
+    const b=S.b.slice();b[m.to]=b[m.from];b[m.from]='';
+    const rf=m.flag==='castleK'?m.from+3:m.from-4,rt=m.flag==='castleK'?m.from+1:m.from-1;
+    S.b=b;S.pending={type:'castle',from:rf,to:rt,cap:-1,next,nt};
+    S.msg=`Castling. Move the rook from ${sqName(rf)} to ${sqName(rt)}.`;render();return;
+  }
+  if(m.flag==='ep'){
+    const b=S.b.slice();b[m.to]=b[m.from];b[m.from]='';
+    const cp=m.to+(S.w?-8:8);
+    S.b=b;S.pending={type:'ep',from:-1,to:-1,cap:cp,next,nt};
+    S.msg=`En passant. Take the pawn off ${sqName(cp)}.`;render();return;
+  }
+  commit(next,nt);
+  if(m.flag==='promo'){
+    S.promoSq=m.to;S.promoIdx=0;
+    if(!S.over)S.msg=(S.msg==='Check.'?'Check. ':'')+'Promoted to a queen. Pick another piece below if you like.';
+  }
+  render();
+}
+function tap(s){
+  if(T.blink>=0)return;
+  if(S.over){S.msg='Game over. Press new game.';render();return}
+  if(S.pending){
+    const pd=S.pending;
+    if(s===pd.from||s===pd.to||s===pd.cap){commit(pd.next,pd.nt);render();return}
+    S.msg=pd.type==='castle'?`Move the rook from ${sqName(pd.from)} to ${sqName(pd.to)} first.`:`Take the pawn off ${sqName(pd.cap)} first.`;
+    render();return;
+  }
+  const p=S.b[s];
+  if(S.lifted<0){
+    if(!p)S.msg=`Lift a ${S.w?'white':'black'} piece.`;
+    else if(isW(p)!==S.w)S.msg=`${S.w?'White':'Black'} to move. Lifting this piece starts a capture.`;
+    else{S.promoSq=-1;lift(s)}
+    render();return;
+  }
+  if(s===S.lifted){S.lifted=-1;S.msg='Put back where it was. Nothing happens.';render();return}
+  const m=legal(S,S.lifted).find(x=>x.to===s);
+  if(m){move(m);return}
+  if(p&&isW(p)===S.w){lift(s);render();return}
+  const ps=pseudo(S,S.lifted).some(x=>x.to===s);
+  S.msg=ps?'Illegal: king would be in check.':'Illegal move. Put it back.';
+  T.blink=s;render();
+  later(()=>{T.blink=-1;S.lifted=-1;S.msg='Piece is back. Try again.';render()},2000);
+}
+function choosePromo(pc){
+  const ps=S.promoSq;
+  if(ps<0||!S.b[ps]||S.b[ps].toLowerCase()==='p')return;
+  S.promoIdx='QRBN'.indexOf(pc);
+  const w=isW(S.b[ps]);
+  S.b[ps]=w?pc:pc.toLowerCase();
+  setLast(lastMove().replace(/=[QRBN][+#]?$/,'='+pc));
+  clearT();
+  const chk=status();
+  if(S.over)pattern();
+  else S.msg=(chk?'Check. ':'')+'Promoted to a '+NAMES[pc.toLowerCase()]+'.';
+  render();
+}
+function undo(){
+  if(!S.hist||!S.hist.length){S.msg='Nothing to undo.';render();return}
+  clearT();
+  const h=S.hist,prev=h.pop();S=Object.assign(prev,{hist:h,lifted:-1,msg:'Last move undone.'});render();
+}
+
+/* ---------- render ---------- */
+function msgKind(m){
+  if(/^(Illegal|Check|Checkmate)/.test(m))return'bad';
+  if(/^(Castling|En passant|Promoted|Move the rook|Take the pawn|Stalemate)/.test(m)||/promotes|castling|en passant/.test(m))return'warn';
+  if(/lifted|Lift|New game/.test(m))return'info';
+  return'none';
+}
+function render(){
+  const L=Array(64).fill('');
+  if(S.lifted>=0)for(const m of legal(S,S.lifted))L[m.to]='go';
+  if(S.pending){if(S.pending.type==='castle'){L[S.pending.from]='act';L[S.pending.to]='act'}else L[S.pending.cap]='act'}
+  else if(S.over==='mate'){L[kingSq(S.b,S.w)]='bad';L[kingSq(S.b,!S.w)]='go'}
+  else if(S.over==='stale'){L[kingSq(S.b,true)]='act';L[kingSq(S.b,false)]='act'}
+  else if(inCheck(S))L[kingSq(S.b,S.w)]='bad';
+  if(T.blink>=0)L[T.blink]='blink';
+  if(T.flash)L.fill(T.flash);
+  for(let i=0;i<64;i++){
+    leds[i].setAttribute('class','led'+(L[i]?' on '+L[i]:''));
+    const p=S.b[i],u=pcs[i];
+    if(p){u.setAttribute('href','#pc-'+p.toLowerCase());u.setAttribute('class','pc '+(isW(p)?'pw':'pb')+(i===S.lifted?' up':''));u.style.display=''}
+    else u.style.display='none';
+    let lab=sqName(i)+(p?', '+(isW(p)?'white ':'black ')+NAMES[p.toLowerCase()]:', empty');
+    if(i===S.lifted)lab+=', lifted';
+    if(L[i]==='go')lab+=', lit blue';if(L[i]==='act')lab+=', lit yellow';if(L[i]==='bad'||L[i]==='blink')lab+=', red';
+    hits[i].setAttribute('aria-label',lab);
+  }
+  const ring=$('#fromRing');
+  if(S.lifted>=0){ring.setAttribute('x',X(S.lifted&7)+2);ring.setAttribute('y',Y(S.lifted>>3)+2);ring.style.display=''}else ring.style.display='none';
+  $('#phTurn').textContent=S.over==='mate'?'Checkmate':S.over==='stale'?'Stalemate':(S.w?'White':'Black')+' to move';
+  $('#phMsg').dataset.k=msgKind(S.msg||'');$('#phMsgT').textContent=S.msg||'';
+  $('#phLast').textContent='Last move: '+(lastMove()||'none yet');
+  const ol=$('#phMoves');ol.innerHTML='';
+  const blackFirst=S.setup&&SCENES[S.scene]&&!SCENES[S.scene].fen.includes(' w ');
+  const list=blackFirst&&S.moves.length?['...'].concat(S.moves):S.moves;
+  if(!list.length){const li=document.createElement('li');li.innerHTML='<span class="n"></span><span style="grid-column:2 / 4"></span>';li.children[1].textContent=S.setup?'Set-up position, no moves yet':'No moves yet';ol.appendChild(li)}
+  for(let k=0;k<list.length;k+=2){
+    const li=document.createElement('li');
+    li.innerHTML='<span class="n"></span><span></span><span></span>';
+    li.children[0].textContent=(k/2+1)+'.';li.children[1].textContent=list[k];li.children[2].textContent=list[k+1]||'';
+    ol.appendChild(li);
+  }
+  ol.scrollTop=ol.scrollHeight;
+  const pr=$('#phPromo'),showP=S.promoSq>=0&&S.b[S.promoSq]&&S.b[S.promoSq].toLowerCase()!=='p';
+  pr.hidden=!showP;
+  if(showP)pr.querySelectorAll('[data-pc]').forEach(b=>b.setAttribute('aria-pressed',String('QRBN'[S.promoIdx]===b.dataset.pc)));
+  $('#phUndo').disabled=!(S.hist&&S.hist.length);
+  document.querySelectorAll('[data-scene]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.scene===S.scene)));
+}
+
+/* ---------- input ---------- */
+const hg=$('#hits');
+hg.addEventListener('click',e=>{const i=e.target.dataset&&e.target.dataset.i;if(i!=null){focusSq(+i,false);tap(+i)}});
+function focusSq(i,mv){hits.forEach((h,j)=>h.setAttribute('tabindex',j===i?'0':'-1'));if(mv!==false)hits[i].focus()}
+hg.addEventListener('keydown',e=>{
+  const d=e.target.dataset;if(!d||d.i==null)return;const i=+d.i;let r=i>>3,f=i&7;
+  switch(e.key){
+    case'ArrowUp':r=Math.min(7,r+1);break;case'ArrowDown':r=Math.max(0,r-1);break;
+    case'ArrowLeft':f=Math.max(0,f-1);break;case'ArrowRight':f=Math.min(7,f+1);break;
+    case'Enter':case' ':e.preventDefault();tap(i);return;
+    default:return;
+  }
+  e.preventDefault();focusSq(r*8+f);
+});
+function svgBtn(el,fn){el.addEventListener('click',fn);el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();fn()}})}
+svgBtn($('#btnNew'),()=>loadScene('start'));
+$('#phNew').addEventListener('click',()=>loadScene('start'));
+$('#phUndo').addEventListener('click',undo);
+document.querySelectorAll('[data-pc]').forEach(b=>b.addEventListener('click',()=>choosePromo(b.dataset.pc)));
+document.querySelectorAll('[data-scene]').forEach(b=>b.addEventListener('click',()=>loadScene(b.dataset.scene)));
+
+/* ---------- small board drawings ---------- */
+(function(){let h='';for(let r=0;r<8;r++)for(let f=0;f<8;f++)h+=`<rect x="${40+f*30}" y="${40+r*30}" width="30" height="30" fill="${(r+f)%2?DARK:LIGHT}"/>`;$('#sizeSq').innerHTML=h+'<rect x="40" y="40" width="240" height="240" fill="none" stroke="#121212" stroke-width="3"/>'})();
+(function(){let h='';for(let r=0;r<8;r++)for(let f=0;f<8;f++)h+=`<rect x="${12+f*12}" y="${12+r*12}" width="12" height="12" fill="${(r+f)%2?DARK:LIGHT}"/>`;h+='<rect x="12" y="48" width="12" height="12" fill="#1d4ed8"/><rect x="36" y="60" width="12" height="12" fill="#1d4ed8"/>';$('#talkSq').innerHTML=h})();
+
+/* ---------- matrix diagram ---------- */
+(function(){
+  const rowPins=[4,13,14,16,17,18,19,23],colPins=[25,26,27,32,33,34,35,39];
+  const cx=j=>150+j*32,ry=k=>168+(8-k)*30;
+  let h='';
+  for(let j=0;j<8;j++){
+    const x=cx(j),yt=410+j*18;
+    h+=`<line class="w" x1="${x}" y1="40" x2="${x}" y2="52"/><rect x="${x-5}" y="52" width="10" height="32" rx="2" fill="#fdf3dc" stroke="#121212" stroke-width="2"/>`;
+    h+=`<path class="w" d="M${x} 84 V${yt} H114"/><circle class="dot" cx="${x}" cy="40" r="3.5"/>`;
+    h+=`<rect class="bg" x="${x-9}" y="112" width="18" height="24"/><text x="${x}" y="130" text-anchor="middle" class="b">${FILES[j]}</text>`;
+    h+=`<text class="sm" x="106" y="${yt+5}" text-anchor="end">${FILES[j]}  ${colPins[j]}</text>`;
+  }
+  for(let k=1;k<=8;k++){
+    const y=ry(k);
+    h+=`<line class="w" x1="114" y1="${y}" x2="392" y2="${y}"/><text x="404" y="${y+5}" class="b">${k}</text>`;
+    h+=`<text class="sm" x="106" y="${y+5}" text-anchor="end">${k}  ${rowPins[k-1]}</text>`;
+    for(let j=0;j<8;j++){const x=cx(j);h+=`<path d="M${x} ${y-9} H${x+9} V${y}" stroke="#808080" stroke-width="1.6" fill="none"/><circle cx="${x+9}" cy="${y-9}" r="3.4" fill="#808080"/>`}
+  }
+  $('#mx').innerHTML=h;
+})();
+
+/* ---------- snake diagram ---------- */
+const snakeLeds=[];
+(function(){
+  const sv=$('#snake'),Q=48,ox=50,oy=24;
+  const cxy=i=>{const r=i>>3,f=i&7;return[ox+f*Q+Q/2,oy+(7-r)*Q+Q/2]};
+  const order=[];for(let r=0;r<8;r++)for(let k=0;k<8;k++)order.push(r*8+(r%2===0?k:7-k));
+  let h='<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#1d4ed8"/></marker></defs>';
+  for(let r=0;r<8;r++)for(let f=0;f<8;f++)h+=`<rect class="${(r+f)%2?'sql':'sqd'}" x="${ox+f*Q}" y="${oy+(7-r)*Q}" width="${Q}" height="${Q}"/>`;
+  h+=`<rect x="${ox}" y="${oy}" width="${Q*8}" height="${Q*8}" fill="none" stroke="#121212" stroke-width="3"/>`;
+  for(let f=0;f<8;f++)h+=`<text class="lab" x="${ox+f*Q+Q/2}" y="17" text-anchor="middle">${FILES[f]}</text>`;
+  for(let r=0;r<8;r++)h+=`<text class="lab" x="${ox-14}" y="${oy+(7-r)*Q+Q/2+6}" text-anchor="middle">${r+1}</text>`;
+  h+=`<polyline class="path" points="${order.map(i=>cxy(i).join(',')).join(' ')}"/>`;
+  for(let r=0;r<8;r++){const a=cxy(order[r*8+6]),b=cxy(order[r*8+7]);h+=`<line x1="${a[0]}" y1="${a[1]}" x2="${(a[0]+b[0])/2+(b[0]>a[0]?6:-6)}" y2="${b[1]}" stroke="#1d4ed8" stroke-width="2.5" marker-end="url(#ah)"/>`}
+  const a1=cxy(0);
+  h+=`<line x1="${a1[0]}" y1="450" x2="${a1[0]}" y2="${a1[1]+14}" stroke="#1d4ed8" stroke-width="2.5" marker-end="url(#ah)"/><text class="lab" x="${a1[0]+12}" y="446">Data in</text>`;
+  sv.innerHTML=h;
+  order.forEach((sq,n)=>{
+    const[x,y]=cxy(sq);
+    const r=document.createElementNS(NS,'rect');r.setAttribute('x',x-7);r.setAttribute('y',y-7);r.setAttribute('width',14);r.setAttribute('height',14);r.setAttribute('rx',3);r.setAttribute('class','ld lit');sv.appendChild(r);snakeLeds.push(r);
+    const t=document.createElementNS(NS,'text');t.setAttribute('x',x-Q/2+4);t.setAttribute('y',y-Q/2+14);t.textContent=n+1;sv.appendChild(t);
+  });
+})();
+let chaseT=null;
+$('#chase').addEventListener('click',()=>{
+  clearInterval(chaseT);
+  if(RM){snakeLeds.forEach(l=>l.classList.add('lit'));return}
+  snakeLeds.forEach(l=>l.classList.remove('lit'));let n=0;
+  chaseT=setInterval(()=>{if(n<64)snakeLeds[n++].classList.add('lit');else clearInterval(chaseT)},45);
+});
+
+/* ---------- parts checklist ---------- */
+const PARTS=[
+  ['esp32','ESP32 DevKit v1','Runs everything: the switch scan, the rules, the lights and Bluetooth.',true],
+  ['uno','Arduino Uno','Already on hand. This plan wires everything to the ESP32.',true],
+  ['strip','WS2812B LED strip, at least 64 LEDs','Cut up, one LED per square.',true],
+  ['reed','64 reed switches','Normally open, glass or plastic body.',false],
+  ['diode','64 small signal diodes, 1N4148','They stop false readings when lots of pieces are down.',false],
+  ['magnet','32 neodymium disc magnets, about 10 x 3 mm','One glued under each piece.',false],
+  ['psu','5 V power supply, 4 A or more','64 LEDs at full white draw almost that, so the brightness gets capped.',false],
+  ['cap','1000 µF capacitor','Across the LED power.',false],
+  ['r330','330 Ω resistor','On the LED data line.',false],
+  ['shift','74AHCT125 level shifter','For the LED data line. The ESP32 sends 3.3 V and the strip wants 5 V. It often works without one, but this stops flicker.',false],
+  ['pull','8 x 10 kΩ resistors','Pull-ups for the column pins.',false],
+  ['buzz','Buzzer','Sounds for checkmate and stalemate.',false],
+  ['btn1','1 push button','New game. There\'s no screen, the phone app takes its place.',false],
+  ['wire','Hook-up wire','Solid core, for the 8 row wires, the 8 column wires and the LED power.',false],
+  ['jack','DC barrel jack','So the 5 V adapter plugs into the board.',false],
+  ['perf','Perfboard','Holds the ESP32, the level shifter, the capacitor and the resistors.',false],
+  ['top','Top sheet, 3 to 6 mm','MDF, plywood or acrylic, with the squares on it.',false],
+  ['base','Base','Goes underneath, with room for the wiring.',false],
+  ['set','Chess set with flat felt bases','You glue the magnets under the bases. Pick it first, the bases must fit inside a 5 cm square with room to spare.',false]
+];
+/* Prices seen on colgroad.com product pages, 21 Dec 2026. price = Rs per unit sold, qty = units to buy. */
+const CG='https://colgroad.com/product/';
+const PRICES={
+  esp32:{p:'ESP32 WiFi + Bluetooth Board Type-C (30 Pin) (Pre-Soldered)',u:CG+'esp32-wifi-bluetooth-board-type-c-30-pin-pre-soldered/',price:1050,unit:'each',qty:1,need:'1',ref:true},
+  uno:{p:'Arduino Uno R3 DIP ATMEGA328P Development Board',u:CG+'arduino-uno-r3-dip-atmega328p-development-board/',price:1150,unit:'each',qty:1,need:'1',ref:true},
+  strip:{nf:true,need:'64 LEDs'},
+  reed:{nf:true,need:'64'},
+  diode:{p:'1N4148 Switching Diode (100V 0.2A)',u:CG+'1n4148-zener-diode-100v-0-2a/',price:5,unit:'per piece',qty:64,need:'64'},
+  magnet:{p:'10x4mm Mini Round Heavy Duty Neodymium Magnets',u:CG+'10x4mm-mini-round-heavy-duty-neodymium-magnets/',price:40,unit:'per piece',qty:32,need:'32',note:'Closest size to 10 x 3 mm. The 8x3mm ones are Rs 30.'},
+  psu:{p:'5V 4A Professional Adapter for Jetson Nano 5.5mm DC Barrel Jack',u:CG+'5v-4a-professional-adapter-for-jetson-nano-5-5mm-dc-barrel-jack/',price:850,unit:'each',qty:1,need:'1'},
+  cap:{p:'1000μF 1000uF 25V Electrolytic Polarized Capacitor',u:CG+'1000%ce%bcf-1000uf-25v-electrolytic-polarized-capacitor/',price:40,unit:'each',qty:1,need:'1'},
+  r330:{p:'Metal Film Resistors (1Ω – 820Ω) (1/4 Watt)',u:CG+'metal-film-resistors-1%cf%89-820%cf%89-1-4-watt/',price:2,unit:'per piece',qty:1,need:'1',note:'Pick 330Ω on the page.'},
+  shift:{p:'74126 Quad 3-State Bus Buffer IC (DIP)',u:CG+'74126-quad-3-state-bus-buffer-ic-dip/',price:90,unit:'each',qty:1,need:'1',note:'Substitute, the 74AHCT125 isn\'t listed. Same job, but its enable pins are active high, so tie them to 5 V instead of ground.'},
+  pull:{p:'Metal Film Resistors (1kΩ – 10MΩ) (1/4 Watt)',u:CG+'metal-film-resistors-1k%cf%89-10m%cf%89-1-4-watt/',price:2,unit:'per piece',qty:8,need:'8',note:'Pick 10kΩ on the page.'},
+  buzz:{p:'5V Mini Electronic Passive Buzzer',u:CG+'5v-mini-electronic-passive-buzzer/',price:40,unit:'each',qty:1,need:'1',note:'Passive, so the ESP32 can play different tones.'},
+  btn1:{p:'Tactile Push Button Switch (Big/Small)',u:CG+'tactile-push-button-switch-big-small/',price:20,unit:'each (big)',qty:1,need:'1',note:'The small size is Rs 5.'},
+  wire:{p:'Hard Core Wire for Breadboard (1 Meter)',u:CG+'hard-core-wire-for-breadboard-1-meter/',price:50,unit:'per metre',qty:10,need:'10 m',note:'16 wires of about 45 cm is roughly 7 m, plus spare.'},
+  jack:{p:'DC Barrel Power Jack Female Connector Wire',u:CG+'dc-barrel-power-jack-female-connector-wire/',price:50,unit:'each',qty:1,need:'1',note:'5.5 x 2.1 mm, fits the adapter above.'},
+  perf:{p:'Big Dotted Veroboard (10cm x 24cm)',u:CG+'big-dotted-veroboard-10cm-x-24cm/',price:200,unit:'each',qty:1,need:'1'}
+};
+const rs=n=>'Rs '+n.toLocaleString('en-US');
+const KEY='smart-chess-board-parts';
+let have={};
+try{const s=localStorage.getItem(KEY);if(s)have=JSON.parse(s)||{}}catch(e){have={}}
+PARTS.forEach(p=>{if(!(p[0] in have))have[p[0]]=p[3]});
+function saveParts(){try{localStorage.setItem(KEY,JSON.stringify(have))}catch(e){}}
+const rows={};
+function tally(){
+  const n=PARTS.filter(p=>have[p[0]]).length;$('#tally').textContent=`${n} of ${PARTS.length} parts ticked.`;
+  let tot=0,cnt=0;const owned=[];
+  PARTS.forEach(([id,name])=>{
+    const q=PRICES[id];if(rows[id])rows[id].classList.toggle('owned',!!have[id]);
+    if(!q||q.nf)return;
+    const lt=q.price*q.qty;
+    if(have[id])owned.push(`${name.replace(/^\d+ x? ?/,'')} ${rs(lt)}`);else{tot+=lt;cnt++}
+  });
+  $('#ptotal').textContent=cnt?`Still to buy: ${rs(tot)} for ${cnt} priced ${cnt===1?'part':'parts'}.`:'Everything with a price is ticked.';
+  $('#powned').textContent=owned.length?`Ticked, so not in the total (reference prices): ${owned.join(', ')}. Reed switches and the LED strip have no price because colgroad.com doesn't list them.`:'Reed switches and the LED strip have no price because colgroad.com doesn\'t list them.';
+}
+(function(){
+  const tb=$('#partsBody');
+  PARTS.forEach(([id,name,why])=>{
+    const q=PRICES[id];
+    const tr=document.createElement('tr');rows[id]=tr;
+    tr.innerHTML=`<td class="chk"><label><input type="checkbox"><span class="sr"></span></label></td><td><div class="name"></div><div class="why"></div></td><td class="prod" data-l="On colgroad.com"></td><td class="num" data-l="Price"></td><td class="num" data-l="Need"></td><td class="num lt" data-l="Line total"></td>`;
+    const cb=tr.querySelector('input');cb.checked=!!have[id];
+    tr.querySelector('.sr').textContent='Have '+name;
+    tr.querySelector('.name').textContent=name;tr.querySelector('.why').textContent=why;
+    const [prod,pr,nd,lt]=tr.querySelectorAll('td:nth-child(n+3)');
+    if(!q){prod.innerHTML='<span class="nf">Not looked up</span>'}
+    else if(q.nf){prod.innerHTML='<span class="nf">Not found on colgroad.com</span>';nd.textContent=q.need}
+    else{
+      const a=document.createElement('a');a.href=q.u;a.textContent=q.p;a.rel='noopener';a.target='_blank';prod.appendChild(a);
+      if(q.note){const d=document.createElement('div');d.className='pnote';d.textContent=q.note;prod.appendChild(d)}
+      pr.textContent=`${rs(q.price)} ${q.unit}`;nd.textContent=q.need;lt.textContent=rs(q.price*q.qty);
+    }
+    cb.addEventListener('change',e=>{have[id]=e.target.checked;saveParts();tally()});
+    tb.appendChild(tr);
+  });
+  tally();
+})();
+
+/* ---------- 3D parts info ---------- */
+const P3=[
+  {id:'piece',name:'Chess piece and magnet',icon:'i-piece',tint:'t-grey',sq:true,
+   what:'A piece from a set with flat felt bases, with a neodymium disc magnet (about 10 x 3 mm) glued under it.',
+   does:'The magnet closes the reed switch under whichever square the piece stands on. That is how the board sees it.',
+   count:'32 pieces and 32 magnets, one each.',
+   conn:'No wires. It only has to sit over its square\'s reed switch.',
+   tip:'Pick the set first and check every base fits inside a 5 cm square with room to spare.'},
+  {id:'sheet',name:'Top sheet and frame',icon:'i-sheet',tint:'t-ochre',
+   what:'A 3 to 6 mm sheet of MDF, plywood or acrylic with the squares on it.',
+   does:'It\'s the playing surface. The switches and LEDs sit under it.',
+   count:'One. 5 cm squares make a 40 cm playing area, plus a border for the button and the ESP32 cable.',
+   conn:'It rests on the base, over the switch and LED layers.',
+   tip:'Test the thickness first. The magnet has to switch through it on its own square and not from the next one.'},
+  {id:'reed',name:'Reed switch',icon:'i-reed',tint:'t-blue',sq:true,
+   what:'A small glass or plastic tube with two metal reeds inside and a lead at each end. It is normally open.',
+   does:'A magnet above pulls the reeds together and closes the switch, so the board knows the square has a piece.',
+   count:'64, one under each square.',
+   conn:'In series with that square\'s diode, between the square\'s column wire and row wire.',
+   tip:'This is build step one. Test a single switch under your sheet with a few magnets before you build the rest.'},
+  {id:'diode',name:'Diode, 1N4148',icon:'i-diode',tint:'t-ochre',sq:true,
+   what:'A small signal diode, a tiny glass cylinder with a black band at one end.',
+   does:'It only lets current through one way, which stops false readings when lots of pieces are down.',
+   count:'64, one per square.',
+   conn:'In series with the reed switch. The black band points toward the row wire.',
+   tip:'Check the band on every one before you solder. Band side goes to the row.'},
+  {id:'led',name:'LED, WS2812B',icon:'i-led',tint:'t-blue',sq:true,
+   what:'One LED cut off a WS2812B strip. Each one is a small square chip on a piece of strip.',
+   does:'It lights its square: legal moves, illegal moves, check, and the checkmate and stalemate patterns.',
+   count:'64, one per square, cut from a strip of at least 64.',
+   conn:'Data passes from one LED to the next along the snake. 5 V and ground come from the supply.',
+   tip:'Centre each LED under its square.'},
+  {id:'snake',name:'LED snake wiring',icon:'i-snake',tint:'t-blue',
+   what:'The short wires that chain the 64 LEDs together.',
+   does:'They carry the data from LED to LED: a1 to h1, then h2 back to a2, and on up to a8.',
+   count:'One chain of 64 LEDs.',
+   conn:'Data comes in at a1 from ESP32 pin 5, through the 330 Ω resistor and the level shifter. Power goes in at both ends of the snake.',
+   tip:'In the code, with rank r and file f from 0, the LED number is r * 8 plus f on even ranks, or 7 - f on odd ones.'},
+  {id:'wires',name:'Row and column wires',icon:'i-grid',tint:'t-blue',
+   what:'8 row wires and 8 column wires running under the squares.',
+   does:'The code pulls one row LOW at a time. A column that reads LOW shows a piece where it crosses that row.',
+   count:'16 wires for 64 squares.',
+   conn:'Rows go to pins 4, 13, 14, 16, 17, 18, 19 and 23. Columns go to pins 25, 26, 27, 32, 33, 34, 35 and 39.',
+   tip:'Build and test one row on a breadboard first, then the full grid.'},
+  {id:'pullups',name:'Pull-up resistors, 10 kΩ',icon:'i-res',tint:'t-ochre',
+   what:'Eight 10 kΩ resistors.',
+   does:'Each one holds a column HIGH until a closed switch pulls it LOW.',
+   count:'8, one per column.',
+   conn:'From each column wire to 3.3 V.',
+   tip:'They go to 3.3 V, not 5 V. Pins 34, 35 and 39 have no internal pull-ups, so these are needed.'},
+  {id:'esp32',name:'ESP32 DevKit v1',icon:'i-chip',tint:'t-blue',
+   what:'A small board with the ESP32 chip under a metal shield, a USB port and two rows of pins.',
+   does:'It scans the switches, runs the chess rules, drives the LEDs and buzzer, and talks to the phone over Bluetooth.',
+   count:'One, and you already have it.',
+   conn:'Rows 4, 13, 14, 16, 17, 18, 19, 23. Columns 25, 26, 27, 32, 33, 34, 35, 39. LED data 5, buzzer 2, button 15. Its ground joins the LED ground. It runs off the same 5 V supply through its 5V pin; unplug that wire while USB is plugged in for flashing.',
+   tip:'Leave room in the border for its cable.'},
+  {id:'r330',name:'Resistor, 330 Ω',icon:'i-res',tint:'t-ochre',
+   what:'A small resistor on the LED data line.',
+   does:'It sits on the data line to the LEDs.',
+   count:'One.',
+   conn:'From ESP32 pin 5 to the level shifter input.',
+   tip:'It goes on the data line only, not on the LED power.'},
+  {id:'shifter',name:'Level shifter, 74AHCT125',icon:'i-shift',tint:'t-grey',
+   what:'A 14-pin chip.',
+   does:'The ESP32 sends 3.3 V data and the strip wants 5 V. This lifts the data to 5 V.',
+   count:'One.',
+   conn:'In from the 330 Ω resistor, out to the LED data in at a1. It runs on 5 V.',
+   tip:'It often works without one, but this stops flicker.'},
+  {id:'cap',name:'Capacitor, 1000 µF',icon:'i-cap',tint:'t-blue',
+   what:'A can-shaped capacitor.',
+   does:'It sits across the LED power.',
+   count:'One.',
+   conn:'Between the 5 V and ground lines of the LED supply.',
+   tip:'It has a marked negative leg. That leg goes to ground.'},
+  {id:'psu',name:'5 V power supply',icon:'i-power',tint:'t-ochre',
+   what:'A 5 V supply, 4 A or more.',
+   does:'It powers the LEDs.',
+   count:'One.',
+   conn:'5 V and ground go straight to both ends of the LED snake, never through the ESP32. The ESP32 ground joins the LED ground.',
+   tip:'64 LEDs at full white draw almost 4 A, so the code caps the brightness.'},
+  {id:'buzzer',name:'Buzzer',icon:'i-buzz',tint:'t-grey',
+   what:'A small buzzer.',
+   does:'It makes the checkmate and stalemate sounds.',
+   count:'One.',
+   conn:'ESP32 pin 2.',
+   tip:'With no phone connected, the lights and the buzzer still run the game.'},
+  {id:'button',name:'New game button',icon:'i-button',tint:'t-grey',
+   what:'A push button in the border.',
+   does:'It starts a new game.',
+   count:'One.',
+   conn:'ESP32 pin 15 to ground, using the internal pull-up.',
+   tip:'The phone app can also start a new game.'},
+  {id:'base',name:'Base',icon:'i-box',tint:'t-grey',
+   what:'The board underneath it all.',
+   does:'It holds the wiring and the electronics and carries the top sheet.',
+   count:'One.',
+   conn:'Everything sits on it.',
+   tip:'Leave room for the wiring.'},
+  {id:'phone',name:'Phone app',icon:'i-phone',tint:'t-blue',
+   what:'A web page on your phone that uses Web Bluetooth in Chrome on Android.',
+   does:'It shows the last move, whose turn it is, the move list and messages. It sends new game, promotion choice and undo.',
+   count:'One phone, nothing to install.',
+   conn:'Bluetooth Low Energy. The ESP32 shows up as "Smart chess board", with a notify characteristic for events and a write characteristic for commands.',
+   tip:'iPhone Safari doesn\'t support Web Bluetooth, so an iPhone would need an app.'}
+];
+
+/* ---------- 3D view ---------- */
+const V3={explode:0,mode:'off',sel:'',sq:28,active:false};
+const V3MODES={
+  off:{fen:'start',text:'All the lights are off, with the pieces in the start position.',phone:['White to move','New game.','']},
+  lift:{fen:'start',lift:6,go:[21,23],text:'The knight on g1 is lifted, so f3 and h3 light up.',phone:['White to move','Knight g1 lifted.','2 squares lit.']},
+  illegal:{fen:'illegal',blink:[22],text:'The knight went on g3, which it can\'t reach. That square blinks red until it goes back.',phone:['White to move','Illegal move.','Put it back.'],red:true},
+  check:{fen:'check',bad:[60],text:'The black king on e8 is in check, so its square is red.',phone:['Black to move','Check.','Last: Bc4xf7+'],red:true},
+  mate:{fen:'mate',bad:[60],go:[4],flash:true,text:'Checkmate. The board flashes red, then the losing king stays red.',phone:['Checkmate','White wins.','Last: Qh5xf7#'],red:true}
+};
+let v3api=null;
+(function(){
+  const wrap=$('#v3wrap'),stat=$('#v3status'),slider=$('#v3explode'),apart=$('#v3apart'),txt=$('#v3text');
+  const plist=$('#v3plist'),listBtn=$('#v3listBtn'),sheetBtn=$('#v3sheet'),panel=$('#v3panel'),pbody=$('#v3pBody');
+  const narrow=matchMedia('(max-width:899px)');
+  function setList(open){plist.hidden=!open;listBtn.setAttribute('aria-expanded',String(open));listBtn.textContent=open?'Hide parts list':'Parts list'}
+  function setSheet(open){pbody.hidden=!open;panel.classList.toggle('open',open);panel.parentNode.classList.toggle('sheet-open',open);sheetBtn.setAttribute('aria-expanded',String(open));sheetBtn.textContent=open?'Hide details':'Show details'}
+  listBtn.addEventListener('click',()=>setList(plist.hidden));
+  sheetBtn.addEventListener('click',()=>setSheet(pbody.hidden));
+  setList(false);setSheet(false);
+  P3.forEach(p=>{const li=document.createElement('li');const b=document.createElement('button');b.type='button';b.className='btn';b.textContent=p.name;b.dataset.part=p.id;b.addEventListener('click',()=>selectPart(p.id));li.appendChild(b);plist.appendChild(li)});
+  function sqText(p){return p.sq?` Showing the one on ${sqName(V3.sq)}.`:''}
+  function showPanel(){
+    const p=P3.find(x=>x.id===V3.sel);
+    const tile=$('#v3pTile');
+    if(!p){$('#v3pName').textContent='Pick a part';$('#v3pIcon').setAttribute('href','#i-grid');tile.className='tile t-blue';
+      $('#v3pBody').innerHTML='<p>Tap any part of the model, or pick one from the parts list. You\'ll see what it is, what it does here, how many you need, how it connects and a tip for fitting it.</p>';}
+    else{
+      $('#v3pName').textContent=p.name;$('#v3pIcon').setAttribute('href','#'+p.icon);tile.className='tile '+p.tint;
+      const body=$('#v3pBody');body.innerHTML='<p></p><dl><dt>What it does</dt><dd></dd><dt>How many</dt><dd></dd><dt>How it connects</dt><dd></dd><dt>Fitting tip</dt><dd></dd></dl>';
+      body.querySelector('p').textContent=p.what+sqText(p);
+      const dd=body.querySelectorAll('dd');dd[0].textContent=p.does;dd[1].textContent=p.count;dd[2].textContent=p.conn;dd[3].textContent=p.tip;
+    }
+    $('#v3help').hidden=!!p;
+    plist.querySelectorAll('[data-part]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.part===V3.sel)));
+  }
+  function selectPart(id,sq){
+    V3.sel=id||'';
+    if(sq!=null)V3.sq=sq;
+    const p=P3.find(x=>x.id===V3.sel);
+    if(p&&p.id==='piece'&&sq==null&&v3api)V3.sq=v3api.defaultPieceSq(V3.sq);
+    showPanel();
+    if(narrow.matches){if(V3.sel)setSheet(true);setList(false)}
+    v3api&&v3api.focus(V3.sel,V3.sq);
+  }
+  function step(d){const i=P3.findIndex(x=>x.id===V3.sel);const n=i<0?(d>0?0:P3.length-1):(i+d+P3.length)%P3.length;selectPart(P3[n].id)}
+  $('#v3prev').addEventListener('click',()=>step(-1));
+  $('#v3next').addEventListener('click',()=>step(1));
+  $('#v3whole').addEventListener('click',()=>selectPart(''));
+
+  function syncUI(){
+    slider.value=Math.round(V3.explode*100);
+    apart.textContent=V3.explode>0.5?'Put it together':'Take it apart';
+    document.querySelectorAll('[data-v3]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v3===V3.mode)));
+    txt.textContent=V3MODES[V3.mode].text;
+    showPanel();
+  }
+  syncUI();
+  slider.addEventListener('input',()=>{V3.explode=slider.value/100;syncUI();v3api&&v3api.setExplode(V3.explode)});
+  let tw=0;
+  apart.addEventListener('click',()=>{
+    const to=V3.explode>0.5?0:1;cancelAnimationFrame(tw);
+    if(RM||!v3api){V3.explode=to;syncUI();v3api&&v3api.setExplode(to);return}
+    const from=V3.explode,t0=performance.now(),D=700;
+    const st=now=>{const k=Math.min(1,(now-t0)/D),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;V3.explode=from+(to-from)*e;syncUI();v3api.setExplode(V3.explode);if(k<1)tw=requestAnimationFrame(st)};
+    tw=requestAnimationFrame(st);
+  });
+  document.querySelectorAll('[data-v3]').forEach(b=>b.addEventListener('click',()=>{V3.mode=b.dataset.v3;syncUI();v3api&&v3api.setMode(V3.mode)}));
+  $('#v3reset').addEventListener('click',()=>{v3api&&v3api.resetView()});
+  window.__v3sync=syncUI;window.__v3select=selectPart;
+
+  Promise.all([import('three'),import('three/addons/controls/OrbitControls.js')])
+    .then(([THREE,OC])=>{v3api=build(THREE,OC.OrbitControls);v3api.setActive(V3.active);stat.hidden=true;v3api.setMode(V3.mode);v3api.setExplode(V3.explode);if(V3.sel)v3api.focus(V3.sel,V3.sq,true)})
+    .catch(err=>{console.warn(err);stat.hidden=false;stat.textContent='The 3D view could not load here, because three.js did not arrive from the CDN. The part list and the drawings on this page still work.'});
+
+  function build(THREE,OrbitControls){
+    const renderer=new THREE.WebGLRenderer({antialias:true});
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+    renderer.outputColorSpace=THREE.SRGBColorSpace;
+    renderer.setClearColor(0xffffff,1);
+    wrap.insertBefore(renderer.domElement,wrap.firstChild);
+    renderer.domElement.setAttribute('role','img');
+    renderer.domElement.setAttribute('aria-label','3D model of the finished board with a phone beside it. Drag to turn, pinch or scroll to zoom, tap a part to read about it.');
+    const scene=new THREE.Scene();
+    const camera=new THREE.PerspectiveCamera(38,4/3,0.3,600);
+    const HOME_POS=new THREE.Vector3(36,54,74),HOME_TGT=new THREE.Vector3(5,3,4);
+    camera.position.copy(HOME_POS);
+    const controls=new OrbitControls(camera,renderer.domElement);
+    controls.target.copy(HOME_TGT);controls.enablePan=false;controls.minDistance=4;controls.maxDistance=260;controls.maxPolarAngle=Math.PI*0.49;
+    controls.update();
+    controls.enabled=true;controls.enableZoom=true;
+    scene.add(new THREE.HemisphereLight(0xffffff,0x808080,1.9));
+    const sun=new THREE.DirectionalLight(0xffffff,1.8);sun.position.set(-30,70,40);scene.add(sun);
+    const M=(c,o)=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.75,metalness:0},o||{}));
+    const EDGE=new THREE.LineBasicMaterial({color:0x121212});
+    const G={base:new THREE.Group(),led:new THREE.Group(),reed:new THREE.Group(),top:new THREE.Group(),pcs:new THREE.Group(),phone:new THREE.Group()};
+    Object.values(G).forEach(g=>scene.add(g));
+    const OFF={base:0,led:8,reed:16,top:24,pcs:33,phone:0};
+    const sx=f=>-17.5+5*f,sz=r=>17.5-5*r;
+    const REG={};P3.forEach(p=>REG[p.id]={objs:[],inst:[]});
+    const reg=(id,o)=>{o.traverse(c=>{c.userData.part=id});REG[id].objs.push(o);return o};
+    const regI=(id,im)=>{im.userData.part=id;REG[id].inst.push(im);return im};
+    const box=(w,h,d,mat,x,y,z,g,edge)=>{const geo=new THREE.BoxGeometry(w,h,d),m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);if(edge!==false)m.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo),EDGE));g.add(m);return m};
+    const cyl=(r,h,mat,x,y,z,g,seg)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,seg||20),mat);m.position.set(x,y,z);g.add(m);return m};
+    const V=(x,y,z)=>new THREE.Vector3(x,y,z);
+    const dummy=new THREE.Object3D();
+    const canvasTex=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return[c,t]};
+    const ink=M(0x1e1e1e),grey=M(0x9a9a9a),pale=M(0xefefef),metal=M(0xbfc3c8,{metalness:.6,roughness:.35}),leadMat=M(0xa8a8a8,{metalness:.5,roughness:.4});
+    const resBody=M(0xf3dcae),resBand=M(0x121212);
+    function resistor(x,y,z,alongZ,g){
+      const grp=new THREE.Group();grp.position.set(x,y,z);if(alongZ)grp.rotation.y=Math.PI/2;
+      const lead=new THREE.Mesh(new THREE.CylinderGeometry(.04,.04,2.2,6),leadMat);lead.rotation.z=Math.PI/2;grp.add(lead);
+      const body=new THREE.Mesh(new THREE.CylinderGeometry(.2,.2,.9,12),resBody);body.rotation.z=Math.PI/2;grp.add(body);
+      for(const bx of[-.25,0,.25]){const b=new THREE.Mesh(new THREE.CylinderGeometry(.21,.21,.08,12),resBand);b.rotation.z=Math.PI/2;b.position.x=bx;grp.add(b)}
+      g.add(grp);return grp;
+    }
+
+    /* base and electronics */
+    const baseGrp=new THREE.Group();G.base.add(baseGrp);
+    box(48,1,58,pale,0,0.5,5,baseGrp);
+    box(48,2,1,grey,0,2,-23.5,baseGrp);box(48,2,1,grey,0,2,33.5,baseGrp);
+    box(1,2,56,grey,-23.5,2,5,baseGrp);box(1,2,56,grey,23.5,2,5,baseGrp);
+    reg('base',baseGrp);
+    const esp=new THREE.Group();G.base.add(esp);
+    box(2.8,0.2,5.6,M(0x1d4ed8),2,1.15,27,esp);
+    box(1.6,0.35,1.8,metal,2,1.42,25.4,esp);
+    box(0.75,0.4,0.8,metal,2,1.45,29.6,esp);
+    box(0.28,0.3,4.6,ink,0.75,1.4,27,esp,false);box(0.28,0.3,4.6,ink,3.25,1.4,27,esp,false);
+    const pinGeo=new THREE.BoxGeometry(.08,.3,.08),pins=new THREE.InstancedMesh(pinGeo,M(0xd9b44a,{metalness:.6}),30);
+    for(let i=0;i<15;i++){for(let s=0;s<2;s++){dummy.position.set(s?3.25:0.75,1.68,24.9+i*0.3);dummy.updateMatrix();pins.setMatrixAt(i*2+s,dummy.matrix)}}
+    esp.add(pins);
+    const cable=new THREE.Mesh(new THREE.CylinderGeometry(.45,.45,4,10),grey);cable.rotation.x=Math.PI/2;cable.position.set(2,1.5,32);esp.add(cable);
+    reg('esp32',esp);
+    const sh=new THREE.Group();G.base.add(sh);
+    box(1.9,0.4,0.75,ink,9.5,1.4,26,sh);
+    const legs=new THREE.InstancedMesh(new THREE.BoxGeometry(.1,.4,.14),leadMat,14);
+    for(let i=0;i<7;i++)for(let s=0;s<2;s++){dummy.position.set(8.75+i*0.25,1.25,s?26.45:25.55);dummy.updateMatrix();legs.setMatrixAt(i*2+s,dummy.matrix)}
+    sh.add(legs);reg('shifter',sh);
+    reg('r330',resistor(6.8,1.3,26,false,G.base));
+    const capG=new THREE.Group();G.base.add(capG);
+    cyl(.6,1.5,M(0x1d4ed8),12.5,1.8,27,capG);cyl(.61,.05,metal,12.5,2.55,27,capG);
+    const stripe=box(.12,1.3,.3,M(0xffffff),13.05,1.8,27,capG,false);
+    reg('cap',capG);
+    const pu=new THREE.Group();G.base.add(pu);
+    for(let j=0;j<8;j++)resistor(-13+j*0.9,1.3,26.5,true,pu);
+    reg('pullups',pu);
+    const psu=new THREE.Group();G.base.add(psu);
+    box(10,1.2,6,M(0x808080),12,1.6,-15,psu);
+    box(3,0.05,1.5,M(0xd99400),12,2.22,-15,psu,false);
+    reg('psu',psu);
+    const bz=new THREE.Group();G.base.add(bz);
+    cyl(1.8,2.6,ink,-17,2.33,29,bz);cyl(.35,.05,grey,-17,3.65,29,bz);
+    reg('buzzer',bz);
+    const bt=new THREE.Group();G.base.add(bt);
+    box(2.4,2.5,2.4,ink,18,2.25,29,bt);cyl(1,0.5,M(0xffffff),18,3.75,29,bt);
+    reg('button',bt);
+    const wireMat=new THREE.LineBasicMaterial({color:0x121212});
+    const wpts=[V(2,1.06,24.2),V(2,1.06,20),V(2,1.06,20),V(-20,1.06,20),V(2,1.06,20),V(20,1.06,20),
+      V(0.6,1.06,28),V(-15,1.06,29),V(3.4,1.06,28.5),V(16.8,1.06,29),V(4.8,1.06,27),V(5.7,1.06,26),V(7.9,1.06,26),V(8.6,1.06,26),
+      V(10.5,1.06,26),V(12,1.06,20),V(12.5,1.06,27),V(12.5,1.06,-12),V(-13,1.06,25.4),V(-6.7,1.06,25.4)];
+    const baseWires=new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(wpts),wireMat);G.base.add(baseWires);
+    reg('wires',baseWires);
+
+    /* LED layer */
+    const order=[];for(let r=0;r<8;r++)for(let k=0;k<8;k++)order.push(r*8+(r%2===0?k:7-k));
+    const stripPc=new THREE.InstancedMesh(new THREE.BoxGeometry(1.8,0.12,1.8),M(0xf5f5f5),64);
+    const ledMesh=new THREE.InstancedMesh(new THREE.BoxGeometry(1.0,0.3,1.0),new THREE.MeshBasicMaterial({color:0xffffff}),64);
+    for(let i=0;i<64;i++){
+      dummy.position.set(sx(i&7),2.48,sz(i>>3));dummy.updateMatrix();stripPc.setMatrixAt(i,dummy.matrix);
+      dummy.position.set(sx(i&7),2.68,sz(i>>3));dummy.updateMatrix();ledMesh.setMatrixAt(i,dummy.matrix);
+    }
+    G.led.add(stripPc,ledMesh);regI('led',stripPc);regI('led',ledMesh);
+    const snakeG=new THREE.Group();G.led.add(snakeG);
+    snakeG.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(order.map(i=>V(sx(i&7),2.43,sz(i>>3)))),new THREE.LineBasicMaterial({color:0x1d4ed8})));
+    for(let r=0;r<8;r++){const a=V(sx(r%2?7:0),2.4,sz(r));const t=new THREE.Mesh(new THREE.BoxGeometry(35,0.05,0.5),M(0x1d4ed8));t.position.set(0,2.4,sz(r));snakeG.add(t)}
+    reg('snake',snakeG);
+
+    /* reed switches and diodes */
+    const glass=M(0xb9c9f5,{roughness:.25});
+    const reedTube=new THREE.InstancedMesh(new THREE.CylinderGeometry(.24,.24,1.8,10),glass,64);
+    const reedLead=new THREE.InstancedMesh(new THREE.CylinderGeometry(.045,.045,3.4,6),leadMat,64);
+    const diode=new THREE.InstancedMesh(new THREE.CylinderGeometry(.16,.16,.7,10),M(0xd99400),64);
+    const band=new THREE.InstancedMesh(new THREE.CylinderGeometry(.17,.17,.16,10),M(0x121212),64);
+    const dLead=new THREE.InstancedMesh(new THREE.CylinderGeometry(.04,.04,1.6,6),leadMat,64);
+    for(let i=0;i<64;i++){
+      const x=sx(i&7),z=sz(i>>3);
+      dummy.rotation.set(0,0,Math.PI/2);
+      dummy.position.set(x-0.6,2.6,z-1.4);dummy.updateMatrix();reedTube.setMatrixAt(i,dummy.matrix);reedLead.setMatrixAt(i,dummy.matrix);
+      dummy.position.set(x+1.6,2.6,z-1.4);dummy.updateMatrix();diode.setMatrixAt(i,dummy.matrix);dLead.setMatrixAt(i,dummy.matrix);
+      dummy.position.set(x+1.88,2.6,z-1.4);dummy.updateMatrix();band.setMatrixAt(i,dummy.matrix);
+    }
+    dummy.rotation.set(0,0,0);
+    G.reed.add(reedTube,reedLead,diode,band,dLead);
+    regI('reed',reedTube);regI('reed',reedLead);regI('diode',diode);regI('diode',band);regI('diode',dLead);
+    const wp=[];
+    for(let r=0;r<8;r++){wp.push(V(-20,2.45,sz(r)-1.1),V(20,2.45,sz(r)-1.1))}
+    for(let f=0;f<8;f++){wp.push(V(sx(f)-2.3,2.75,-20),V(sx(f)-2.3,2.75,20))}
+    const matrixWires=new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(wp),new THREE.LineBasicMaterial({color:0x555555}));
+    G.reed.add(matrixWires);reg('wires',matrixWires);
+
+    /* top sheet and frame */
+    const topG=new THREE.Group();G.top.add(topG);
+    box(48,0.6,58,M(0x1e1e1e),0,3.3,5,topG);
+    const [sc,stex]=canvasTex(256,256);const sctx=sc.getContext('2d');
+    for(let r=0;r<8;r++)for(let f=0;f<8;f++){sctx.fillStyle=(r+f)%2?DARK:LIGHT;sctx.fillRect(f*32,r*32,32,32)}
+    stex.magFilter=THREE.NearestFilter;stex.needsUpdate=true;
+    const sheet=new THREE.Mesh(new THREE.PlaneGeometry(40,40),new THREE.MeshStandardMaterial({map:stex,roughness:.7}));
+    sheet.rotation.x=-Math.PI/2;sheet.position.y=3.61;topG.add(sheet);
+    reg('sheet',topG);
+    const glow=new THREE.InstancedMesh(new THREE.PlaneGeometry(4.8,4.8),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.85,depthWrite:false}),64);
+    G.top.add(glow);
+
+    /* phone */
+    const phG=new THREE.Group();G.phone.add(phG);
+    box(8,0.8,16,ink,34,0.4,10,phG);
+    const [pcv,ptex]=canvasTex(256,512);
+    const pscreen=new THREE.Mesh(new THREE.PlaneGeometry(7,14.6),new THREE.MeshBasicMaterial({map:ptex}));
+    pscreen.rotation.x=-Math.PI/2;pscreen.position.set(34,0.82,10);phG.add(pscreen);
+    reg('phone',phG);
+
+    /* pieces */
+    const base=[[0,0],[1.65,0],[1.65,.35],[1.4,.5],[1.2,.75]];
+    const lathe=pts=>new THREE.LatheGeometry(pts.map(p=>new THREE.Vector2(p[0],p[1])),20);
+    const GEO={
+      p:lathe(base.concat([[.75,1.2],[.55,2.4],[.95,2.6],[.45,2.8],[0,2.8]])),
+      r:lathe(base.concat([[1.1,.9],[.95,3.1],[1.3,3.3],[1.3,4.3],[.8,4.3],[.8,4.0],[0,4.0]])),
+      b:lathe(base.concat([[.7,1.4],[.5,3.0],[1.0,3.2],[.5,3.35],[.85,3.9],[.8,4.5],[.45,5.0],[.15,5.3],[0,5.35]])),
+      q:lathe(base.concat([[.75,1.5],[.55,3.6],[1.1,3.9],[.6,4.1],[.9,4.9],[1.2,5.5],[.6,5.45],[0,5.6]])),
+      k:lathe(base.concat([[.8,1.5],[.6,3.9],[1.15,4.2],[.65,4.4],[.95,5.4],[1.05,5.9],[0,6.0]])),
+      n:lathe(base.concat([[1.0,.9],[.9,1.6],[0,1.6]])),
+      ball:new THREE.SphereGeometry(.8,14,10),small:new THREE.SphereGeometry(.3,10,8),
+      head:new THREE.BoxGeometry(1.2,2.8,1.9),snout:new THREE.BoxGeometry(1.1,1.0,1.9),
+      cv:new THREE.BoxGeometry(.32,1.2,.32),ch:new THREE.BoxGeometry(.95,.3,.32),
+      mag:new THREE.CylinderGeometry(.55,.55,.3,16),felt:new THREE.CylinderGeometry(1.62,1.62,.08,20)
+    };
+    const PM={w:M(0xfafafa,{roughness:.5}),b:M(0x222222,{roughness:.5}),mag:M(0x808080,{metalness:.6,roughness:.35}),felt:M(0x121212,{roughness:1})};
+    function makePiece(ch){
+      const w=isW(ch),t=ch.toLowerCase(),mat=w?PM.w:PM.b,g=new THREE.Group();
+      const add=(geo,x,y,z,rx)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);if(rx)m.rotation.x=rx;g.add(m);return m};
+      add(GEO[t],0,0,0);
+      if(t==='p')add(GEO.ball,0,3.4,0);
+      if(t==='b')add(GEO.small,0,5.55,0);
+      if(t==='q')add(GEO.small,0,5.9,0);
+      if(t==='k'){add(GEO.cv,0,6.55,0);add(GEO.ch,0,6.6,0)}
+      if(t==='n'){const d=w?-1:1;add(GEO.head,0,2.9,0,-.25*d);add(GEO.snout,0,3.75,.9*d,-.2*d)}
+      const mag=new THREE.Mesh(GEO.mag,PM.mag);mag.position.y=.16;g.add(mag);g.userData.mag=mag;
+      const felt=new THREE.Mesh(GEO.felt,PM.felt);felt.position.y=.04;g.add(felt);
+      return g;
+    }
+    let pieceAt={};
+    function placePieces(b,liftSq){
+      while(G.pcs.children.length)G.pcs.remove(G.pcs.children[0]);
+      pieceAt={};
+      b.forEach((ch,i)=>{if(!ch)return;const g=makePiece(ch);g.position.set(sx(i&7),3.62+(i===liftSq?2.4:0),sz(i>>3));g.traverse(c=>{c.userData.part='piece';c.userData.sq=i});G.pcs.add(g);pieceAt[i]=g});
+      setMagnets();
+    }
+    function setMagnets(){for(const g of G.pcs.children)g.userData.mag.position.y=.16-V3.explode*1.9}
+    function defaultPieceSq(sq){if(pieceAt[sq])return sq;if(pieceAt[6])return 6;const k=Object.keys(pieceAt);return k.length?+k[0]:6}
+
+    /* layer labels */
+    const LABELS=[['pcs',5.5,'Pieces, each with a magnet underneath'],['top',3.6,'Top sheet and frame'],['reed',2.6,'64 reed switches and diodes'],['led',2.6,'64 LEDs in snake order'],['base',1.5,'Base: ESP32, buzzer, button, 5 V supply']];
+    const labEls=LABELS.map(([,,t])=>{const d=document.createElement('div');d.className='v3lab';d.textContent=t;wrap.appendChild(d);return d});
+    const tmp=new THREE.Vector3();
+    function placeLabels(W,H){
+      const show=V3.explode>0.3&&!V3.sel;
+      LABELS.forEach(([k,y],i)=>{
+        const el=labEls[i];
+        if(!show){el.style.display='none';return}
+        tmp.set(-24,OFF[k]*V3.explode+y,-24).project(camera);
+        if(tmp.z>1){el.style.display='none';return}
+        el.style.display='';
+        const lw=el.offsetWidth;
+        let x=(tmp.x*.5+.5)*W-lw-8,yy=(-tmp.y*.5+.5)*H;
+        /* keep labels in the free part of the canvas, clear of the control panels */
+        const lst=wrap.querySelector('.v3plist'),tl=wrap.querySelector('.v3-tl');
+        const minX=lst.hidden?4:tl.offsetLeft+tl.offsetWidth+8;
+        const topY=ovTop.offsetTop+ovTop.offsetHeight+18,botY=ovBot.offsetTop-18;
+        x=Math.max(minX,Math.min(W-4-lw,x));yy=Math.max(topY,Math.min(botY,yy));
+        el.style.transform=`translate(${Math.round(x)}px,${Math.round(yy)}px) translateY(-50%)`;
+      });
+    }
+
+    /* lights and phone screen */
+    const COL={go:new THREE.Color(0x1d4ed8),bad:new THREE.Color(0xe4002b),act:new THREE.Color(0xd99400),off:new THREE.Color(0xcfcfcf)};
+    let lights=Array(64).fill(''),blinkOn=true,flashCol=null,timers=[];
+    function paint(){
+      for(let i=0;i<64;i++){
+        let l=lights[i];
+        if(l==='blink')l=blinkOn?'bad':'';
+        if(flashCol)l=flashCol==='none'?'':flashCol;
+        ledMesh.setColorAt(i,l?COL[l]:COL.off);
+        dummy.rotation.set(-Math.PI/2,0,0);dummy.position.set(sx(i&7),3.64,sz(i>>3));dummy.scale.setScalar(l?1:0.0001);dummy.updateMatrix();
+        glow.setMatrixAt(i,dummy.matrix);glow.setColorAt(i,l?COL[l]:COL.off);
+        dummy.scale.setScalar(1);dummy.rotation.set(0,0,0);
+      }
+      ledMesh.instanceColor.needsUpdate=true;glow.instanceMatrix.needsUpdate=true;glow.instanceColor.needsUpdate=true;
+      req();
+    }
+    function drawPhone(md){
+      const c=pcv.getContext('2d');c.fillStyle='#ffffff';c.fillRect(0,0,256,512);
+      c.fillStyle='#121212';c.font='800 25px Archivo, sans-serif';c.fillText('Smart chess board',16,50);
+      c.fillStyle='#55555a';c.font='500 19px Archivo, sans-serif';c.fillText('Connected over Bluetooth',16,80);
+      c.fillStyle='#121212';c.fillRect(16,100,224,3);
+      c.font='800 30px Archivo, sans-serif';c.fillText(md.phone[0],16,145);
+      c.fillStyle=md.red?'#fde8ec':'#e8eefd';c.fillRect(16,165,224,90);
+      c.fillStyle=md.red?'#e4002b':'#1d4ed8';c.fillRect(28,180,18,18);
+      c.fillStyle='#121212';c.font='700 22px Archivo, sans-serif';c.fillText(md.phone[1],56,197);
+      c.font='500 20px Archivo, sans-serif';c.fillText(md.phone[2],56,232);
+      c.fillStyle='#e4e4e4';c.fillRect(16,280,224,2);
+      c.fillStyle='#121212';c.font='700 20px Archivo, sans-serif';c.fillText('Moves',16,312);
+      c.strokeStyle='#121212';c.lineWidth=3;
+      [['New game',16],['Undo',136]].forEach(([t,x])=>{c.strokeRect(x,430,104,50);c.font='600 19px Archivo, sans-serif';c.fillText(t,x+12,462)});
+      ptex.needsUpdate=true;
+    }
+
+    /* selection: fade, highlight, fly */
+    const hl=new THREE.Group();scene.add(hl);
+    const HL_EDGE=new THREE.LineBasicMaterial({color:0x1d4ed8});HL_EDGE.userData.keep=true;
+    const COB=new THREE.Color(0x1d4ed8);
+    let faded=false;
+    function setFade(onOff){
+      if(faded===onOff)return;faded=onOff;
+      scene.traverse(o=>{
+        if(!o.material)return;
+        [].concat(o.material).forEach(mt=>{
+          if(mt.userData.keep)return;
+          if(!mt.userData.o)mt.userData.o={t:mt.transparent,op:mt.opacity,dw:mt.depthWrite};
+          if(onOff){mt.transparent=true;mt.opacity=Math.min(mt.userData.o.op,.12);mt.depthWrite=false}
+          else{mt.transparent=mt.userData.o.t;mt.opacity=mt.userData.o.op;mt.depthWrite=mt.userData.o.dw}
+          mt.needsUpdate=true;
+        });
+      });
+    }
+    function hlMat(orig){
+      const m=orig.clone();m.userData={keep:true};m.transparent=false;m.opacity=1;m.depthWrite=true;
+      if(m.emissive){m.emissive=COB.clone();m.emissiveIntensity=.28}else if(m.color){m.color=m.color.clone().lerp(COB,.3)}
+      return m;
+    }
+    function addHL(src,matrix){
+      if(src.isInstancedMesh){const im=new THREE.InstancedMesh(src.geometry,hlMat(src.material),src.count);im.instanceMatrix=src.instanceMatrix;im.matrixAutoUpdate=false;im.matrix.copy(matrix);hl.add(im);return}
+      if(src.isLine||src.isLineSegments){const L=new (src.isLineSegments?THREE.LineSegments:THREE.Line)(src.geometry,HL_EDGE);L.matrixAutoUpdate=false;L.matrix.copy(matrix);hl.add(L);return}
+      if(src.isMesh){
+        const m=new THREE.Mesh(src.geometry,hlMat(src.material));m.matrixAutoUpdate=false;m.matrix.copy(matrix);hl.add(m);
+        if(!src.children.some(c=>c.isLineSegments)){const e=new THREE.LineSegments(new THREE.EdgesGeometry(src.geometry,35),HL_EDGE);e.matrixAutoUpdate=false;e.matrix.copy(matrix);hl.add(e)}
+      }
+    }
+    function buildHL(){
+      while(hl.children.length){const c=hl.children.pop();if(c.material&&c.material!==HL_EDGE)c.material.dispose()}
+      if(!V3.sel)return;
+      scene.updateMatrixWorld(true);
+      const r=REG[V3.sel];
+      if(V3.sel==='piece'){const g=pieceAt[V3.sq];if(g)g.traverse(c=>addHL(c,c.matrixWorld))}
+      else r.objs.forEach(o=>o.traverse(c=>{if(c.isLineSegments&&c.parent&&c.parent.isMesh&&!c.parent.isInstancedMesh){addHL(c,c.matrixWorld);return}addHL(c,c.matrixWorld)}));
+      const m4=new THREE.Matrix4();
+      r.inst.forEach(im=>{im.getMatrixAt(V3.sq,m4);m4.premultiply(im.matrixWorld);
+        const m=new THREE.Mesh(im.geometry,hlMat(im.material));
+        if(im===ledMesh){const cc=new THREE.Color();im.getColorAt(V3.sq,cc);m.material.color=cc.lerp(COB,.2)}
+        m.matrixAutoUpdate=false;m.matrix.copy(m4);hl.add(m);
+        const e=new THREE.LineSegments(new THREE.EdgesGeometry(im.geometry,35),HL_EDGE);e.matrixAutoUpdate=false;e.matrix.copy(m4);hl.add(e);
+      });
+      hl.updateMatrixWorld(true);
+    }
+    let fly=0,flyingHome=false;
+    function flyTo(pos,tgt,instant,home){
+      cancelAnimationFrame(fly);flyingHome=false;
+      if(instant||RM){camera.position.copy(pos);controls.target.copy(tgt);controls.update();req();return}
+      const p0=camera.position.clone(),t0=controls.target.clone(),start=performance.now(),D=750;
+      const st=now=>{const k=Math.min(1,(now-start)/D),e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;
+        if(home)[pos,tgt]=homeView();
+        camera.position.lerpVectors(p0,pos,e);controls.target.lerpVectors(t0,tgt,e);controls.update();req();if(k<1)fly=requestAnimationFrame(st);else flyingHome=false};
+      flyingHome=!!home;
+      fly=requestAnimationFrame(st);
+    }
+    /* pull the camera back far enough for the whole board to fit the free part of the canvas */
+    const HOME_DIR=HOME_POS.clone().sub(HOME_TGT).normalize(),FIT_R=32;
+    function fitDist(){
+      if(!W||!H)return HOME_POS.distanceTo(HOME_TGT);
+      const full=H+Math.abs(offD),tv=Math.tan(camera.fov*Math.PI/360);
+      const cover=(ovTop.offsetTop+ovTop.offsetHeight)+(H-ovBot.offsetTop);
+      const hFree=Math.max(H*.4,H-cover*.5);
+      const t=Math.min(tv*W/full/1.15,tv*hFree/full);
+      return Math.min(controls.maxDistance,(FIT_R+24*V3.explode)/Math.sin(Math.atan(t)));
+    }
+    function homeView(){const lift=V(0,17*V3.explode,0),tgt=HOME_TGT.clone().add(lift);return[tgt.clone().add(HOME_DIR.clone().multiplyScalar(fitDist())),tgt]}
+    let moved=false;controls.addEventListener('start',()=>{moved=true;flyingHome=false;cancelAnimationFrame(fly)});
+    function focus(id,sq,instant){
+      buildHL();
+      setFade(!!id);
+      if(!id){moved=false;const[p,t]=homeView();flyTo(p,t,instant,true);return}
+      const bb=new THREE.Box3().setFromObject(hl);
+      if(bb.isEmpty()){req();return}
+      const c=bb.getCenter(new THREE.Vector3()),size=bb.getSize(new THREE.Vector3()).length();
+      const dist=Math.max(6,Math.min(110,size*1.6+5));
+      const dir=camera.position.clone().sub(controls.target).normalize();
+      dir.y=Math.max(dir.y,.55);dir.normalize();
+      flyTo(c.clone().add(dir.multiplyScalar(dist)),c,instant);
+    }
+
+    /* picking */
+    const ray=new THREE.Raycaster();ray.params.Line.threshold=0.35;
+    const ndc=new THREE.Vector2();let down=null;
+    const cv=renderer.domElement;
+    cv.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY,t:performance.now()}});
+    cv.addEventListener('pointerup',e=>{
+      if(!down)return;const d=Math.hypot(e.clientX-down.x,e.clientY-down.y),dt=performance.now()-down.t;down=null;
+      if(d>8||dt>700)return;
+      const rc=cv.getBoundingClientRect();ndc.set(((e.clientX-rc.left)/rc.width)*2-1,-((e.clientY-rc.top)/rc.height)*2+1);
+      ray.setFromCamera(ndc,camera);
+      const hits=ray.intersectObjects([G.pcs,G.top,G.reed,G.led,G.base,G.phone],true);
+      for(const h of hits){
+        let o=h.object,id=o.userData.part;
+        if(!id)continue;
+        let sq=null;
+        if(id==='piece')sq=o.userData.sq;
+        else if(h.instanceId!=null&&REG[id].inst.includes(o))sq=h.instanceId;
+        window.__v3select(id,sq);return;
+      }
+    });
+
+    function setMode(k){
+      timers.forEach(id=>clearInterval(id));timers=[];flashCol=null;blinkOn=true;
+      const md=V3MODES[k];
+      let b=parse(md.fen==='start'?SCENES.start.fen:SCENES[md.fen].fen).b;
+      if(k==='illegal'){b=parse(SCENES.start.fen).b;b[22]=b[6];b[6]=''}
+      placePieces(b,md.lift!=null?md.lift:-1);
+      if(faded){faded=false;setFade(true)}
+      lights=Array(64).fill('');
+      (md.go||[]).forEach(i=>lights[i]='go');(md.bad||[]).forEach(i=>lights[i]='bad');(md.blink||[]).forEach(i=>lights[i]='blink');
+      drawPhone(md);
+      if(md.blink&&!RM)timers.push(setInterval(()=>{blinkOn=!blinkOn;paint()},500));
+      if(md.flash&&!RM){let n=0;flashCol='bad';const id=setInterval(()=>{n++;flashCol=n>=6?null:(n%2?'none':'bad');if(n>=6)clearInterval(id);paint()},300);timers.push(id)}
+      paint();
+      if(V3.sel==='piece'){V3.sq=defaultPieceSq(V3.sq);window.__v3sync()}
+      if(V3.sel)buildHL();
+    }
+    function setExplode(e){
+      G.led.position.y=OFF.led*e;G.reed.position.y=OFF.reed*e;G.top.position.y=OFF.top*e;G.pcs.position.y=OFF.pcs*e;
+      setMagnets();
+      if(!V3.sel){if(flyingHome){}else if(!moved){const[p,t]=homeView();camera.position.copy(p);controls.target.copy(t);controls.update()}else{const ty=3+15*e,d=ty-controls.target.y;controls.target.y+=d;camera.position.y+=d;controls.update()}}
+      else buildHL();
+      req();
+    }
+    function resetView(){moved=false;if(V3.sel){focus(V3.sel,V3.sq);return}const[p,t]=homeView();flyTo(p,t,false,true)}
+
+    let queued=false,dirty=false,W=0,H=0;
+    /* draw on demand, and only while the 3D tab is on screen */
+    function req(){if(!V3.active){dirty=true;return}if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;if(!V3.active){dirty=true;return}renderer.render(scene,camera);placeLabels(W,H)})}
+    const ovTop=wrap.querySelector('.v3-tr'),ovBot=wrap.querySelector('.v3-bl');
+    let offD=0;
+    function measure(){
+      const w=wrap.clientWidth,h=wrap.clientHeight;if(!w||!h)return false;
+      /* move the centre of the picture up into the space the control panels leave free */
+      const t=ovTop.offsetTop+ovTop.offsetHeight,b=h-ovBot.offsetTop;
+      const d=Math.max(-h*.3,Math.min(h*.45,Math.round(b-t)));
+      if(w!==W||h!==H||d!==offD){
+        W=w;H=h;offD=d;renderer.setSize(W,H,false);camera.aspect=W/(H+Math.abs(d));
+        if(d>0)camera.setViewOffset(W,H+d,0,d,W,H);else if(d<0)camera.setViewOffset(W,H-d,0,0,W,H);else camera.clearViewOffset();
+        camera.updateProjectionMatrix();
+      }
+      return true}
+    function setActive(on){V3.active=on;controls.enabled=on;if(on&&measure()){dirty=false;req()}}
+    controls.addEventListener('change',req);
+    {const ro=new ResizeObserver(()=>{const w0=W,h0=H,d0=offD;if(!measure())return;if((w0!==W||h0!==H||d0!==offD)&&!V3.sel&&!moved){const[p,t]=homeView();flyTo(p,t,true)}req()});ro.observe(wrap);ro.observe(ovBot);ro.observe(ovTop)}
+    if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{drawPhone(V3MODES[V3.mode]);req()});
+    return{setExplode,setMode,resetView,focus,defaultPieceSq,setActive};
+  }
+})();
+
+
+/* ---------- 3D cutaway of one square (How it works tab) ---------- */
+const CUT={tab:false,update:null};
+(function(){
+  const root=$('#cut3'),wrap=$('#cut3Wrap'),flat=$('#cutFlat'),flatBtn=$('#cut3Flat');
+  if(!root||!wrap)return;
+  const info=$('#cut3Info'),labs=$('#cut3Labs'),lines=$('#cut3Lines');
+  const liftBtn=$('#cut3Lift'),turnBtn=$('#cut3Turn'),exIn=$('#cut3Ex');
+  const PARTS=[
+    {id:'piece',lab:'Piece',side:'r',txt:'The piece, a pawn here. It carries the magnet, so the board can tell a piece is standing on this square.'},
+    {id:'magnet',lab:'Magnet, about 10 x 3 mm',side:'r',txt:'A small disc magnet glued into the base of the piece. It reaches through the top sheet and pulls the reed switch closed.'},
+    {id:'felt',lab:'Felt base',side:'r',txt:'Felt under the piece. It covers the magnet and lets the piece slide without scratching the board.'},
+    {id:'sheet',lab:'Top sheet, 3 to 6 mm',side:'r',txt:'The playing surface. It has to be thin enough for the magnet to switch through it on its own square, and not from the next one.'},
+    {id:'led',lab:'LED, centred',side:'r',txt:'One WS2812B LED on a short piece of strip, centred under the square. It lights the square from below.'},
+    {id:'diode',lab:'Diode, black band toward the row',side:'r',txt:'A 1N4148 diode in series with the switch. It only lets current one way, which stops false readings when lots of pieces are down.'},
+    {id:'row',lab:'Row wire',side:'r',txt:'The row wire joins the eight squares in this row to one ESP32 pin. The code pulls one row low at a time.'},
+    {id:'reed',lab:'Reed switch, normally open',side:'l',txt:'Two thin metal reeds in a glass tube. A magnet above pulls them together and closes the switch, so the board knows the square has a piece.'},
+    {id:'col',lab:'Column wire',side:'l',txt:'The column wire joins the eight squares in this column to one ESP32 pin. It reads low when a closed switch connects it to the active row.'},
+    {id:'ledw',lab:'LED power and data',side:'l',txt:'5 V, ground and data. They chain this LED to the next one along the snake, so one pin drives all 64.'},
+    {id:'base',lab:'Base, room for wiring',side:'l',txt:'The base carries the top sheet and leaves room underneath for all the wiring.'}
+  ];
+  const BYID={};PARTS.forEach(p=>BYID[p.id]=p);
+  const ST={sel:'',lift:0,liftTo:0,ex:0,turn:false,inView:false};
+  let api=null;
+
+  function stateText(){
+    return ST.liftTo?'The piece is lifted. The reeds spring apart, the switch opens and the LED goes off.'
+      :'The piece is down. Its magnet pulls the reeds together, the switch closes, and in this view the LED lights to show it.'}
+  /* labels are buttons, so keyboard users can pick parts too */
+  const labEls=new Map();
+  function syncInfo(){
+    const p=BYID[ST.sel];
+    if(p){info.textContent='';const b=document.createElement('strong');b.textContent=p.lab.split(',')[0]+'. ';info.append(b,p.txt)}
+    else info.textContent=stateText();
+    liftBtn.textContent=ST.liftTo?'Put it down':'Lift the piece';
+    labEls.forEach((el,id)=>el.setAttribute('aria-pressed',String(id===ST.sel)));
+  }
+  PARTS.forEach(p=>{
+    const b=document.createElement('button');b.type='button';b.className='cut3-lab '+p.side;b.textContent=p.lab;b.setAttribute('aria-pressed','false');
+    b.addEventListener('click',()=>select(ST.sel===p.id?'':p.id));
+    labs.appendChild(b);labEls.set(p.id,b);
+  });
+  const dimEl=document.createElement('div');dimEl.className='cut3-dim';dimEl.textContent='One square, 5 cm';labs.appendChild(dimEl);
+  function select(id){ST.sel=id;syncInfo();api&&api.setSel(id)}
+
+  flatBtn.addEventListener('click',()=>{const open=flat.hidden;flat.hidden=!open;flatBtn.setAttribute('aria-expanded',String(open));flatBtn.textContent=open?'Hide flat drawing':'Show flat drawing'});
+  liftBtn.addEventListener('click',()=>{ST.liftTo=ST.liftTo?0:1;syncInfo();api&&api.animateLift()});
+  turnBtn.addEventListener('click',()=>{ST.turn=!ST.turn;turnBtn.setAttribute('aria-pressed',String(ST.turn));wrap.classList.toggle('turn',ST.turn);api&&api.setTurn()});
+  $('#cut3Reset').addEventListener('click',()=>{select('');api&&api.resetView()});
+  exIn.addEventListener('input',()=>{ST.ex=exIn.value/100;api&&api.setExplode()});
+
+  function update(){api&&api.setActive(CUT.tab&&ST.inView&&!document.hidden)}
+  CUT.update=update;
+  document.addEventListener('visibilitychange',update);
+  if('IntersectionObserver' in window)new IntersectionObserver(es=>{ST.inView=es[es.length-1].isIntersecting;update()},{rootMargin:'100px'}).observe(wrap);
+  else ST.inView=true;
+
+  /* same module specifier as the board model, so three.js is fetched once */
+  Promise.all([import('three'),import('three/addons/controls/OrbitControls.js')])
+    .then(([THREE,OC])=>{
+      api=build(THREE,OC.OrbitControls);
+      root.hidden=false;flat.hidden=true;flatBtn.textContent='Show flat drawing';
+      syncInfo();update();
+    })
+    .catch(err=>{console.warn('3D cutaway unavailable',err);root.hidden=true;flat.hidden=false});
+
+  function build(THREE,OrbitControls){
+    const renderer=new THREE.WebGLRenderer({antialias:true});
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+    renderer.outputColorSpace=THREE.SRGBColorSpace;
+    renderer.setClearColor(0xffffff,1);
+    const cv=renderer.domElement;
+    wrap.insertBefore(cv,wrap.firstChild);
+    cv.setAttribute('role','img');
+    cv.setAttribute('aria-label','3D cutaway of one 5 cm square: a pawn with a magnet in its felt base on the top sheet, and under the sheet an LED on a strip piece, a reed switch, a diode, the row and column wires and the LED wires, above the base.');
+    const scene=new THREE.Scene();
+    const camera=new THREE.PerspectiveCamera(30,1,0.1,200);
+    const controls=new OrbitControls(camera,cv);
+    controls.enablePan=false;controls.minDistance=8;controls.maxDistance=70;
+    controls.enabled=false;
+    scene.add(new THREE.HemisphereLight(0xffffff,0x9a9a9a,1.9));
+    const sun=new THREE.DirectionalLight(0xffffff,1.6);sun.position.set(6,14,10);scene.add(sun);
+
+    const COBALT=new THREE.Color(0x1d4ed8);
+    const PART={};const pickables=[];
+    const P=id=>PART[id]||(PART[id]={mats:[],edges:[],anchor:null});
+    /* every part gets its own materials so it can be tinted on its own */
+    const lit=(id,c,o)=>{const m=new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.8,metalness:0},o||{}));m.userData.base=m.color.clone();P(id).mats.push(m);return m};
+    const flatM=(id,c)=>{const m=new THREE.MeshBasicMaterial({color:c,side:THREE.DoubleSide});m.userData.base=m.color.clone();P(id).mats.push(m);return m};
+    const edgeM=id=>{const m=new THREE.LineBasicMaterial({color:0x121212});P(id).edges.push(m);return m};
+    const mesh=(id,geo,mat,g,edge)=>{const m=new THREE.Mesh(geo,mat);m.userData.part=id;pickables.push(m);if(edge!==false)m.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo,edge||25),edgeM(id)));g.add(m);return m};
+    /* a box in the back half of the square; its cut face (+z) is drawn flat */
+    function cutBox(id,x0,x1,y0,y1,z0,c,cutC,g){
+      const geo=new THREE.BoxGeometry(x1-x0,y1-y0,-z0);
+      const body=lit(id,c),cut=flatM(id,cutC);
+      const m=mesh(id,geo,[body,body,body,body,cut,body],g);
+      m.position.set((x0+x1)/2,(y0+y1)/2,z0/2);return m}
+    function halfCyl(id,r,y0,h,c,cutC,g){
+      const geo=new THREE.CylinderGeometry(r,r,h,32,1,false,Math.PI/2,Math.PI);
+      const m=mesh(id,geo,lit(id,c),g,40);m.position.y=y0+h/2;
+      const f=mesh(id,new THREE.PlaneGeometry(2*r,h),flatM(id,cutC),g);f.position.set(0,y0+h/2,0.001);
+      return m}
+    const UP=new THREE.Vector3(0,1,0);
+    function rod(id,a,b,r,mat,g){
+      const d=new THREE.Vector3().subVectors(b,a),len=d.length();
+      const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,len,8),mat);
+      m.position.copy(a).addScaledVector(d,.5);m.quaternion.setFromUnitVectors(UP,d.normalize());
+      m.userData.part=id;pickables.push(m);g.add(m);return m}
+    function wire(id,pts,r,mat,g){
+      const V=pts.map(p=>new THREE.Vector3(p[0],p[1],p[2]));
+      for(let i=0;i<V.length-1;i++)rod(id,V[i],V[i+1],r,mat,g);
+      for(let i=1;i<V.length-1;i++){const s=new THREE.Mesh(new THREE.SphereGeometry(r,8,6),mat);s.position.copy(V[i]);s.userData.part=id;pickables.push(s);g.add(s)}
+    }
+    const anchor=(id,g,x,y,z)=>{const o=new THREE.Object3D();o.position.set(x,y,z);g.add(o);P(id).anchor=o};
+
+    /* layers, bottom to top; the exploded view lifts each group by its own amount */
+    const L={base:new THREE.Group(),wires:new THREE.Group(),parts:new THREE.Group(),sheet:new THREE.Group(),felt:new THREE.Group(),magnet:new THREE.Group(),pawn:new THREE.Group()};
+    const EXP={base:0,wires:1.3,parts:2.8,sheet:4.4,felt:5.6,magnet:6.4,pawn:7.4};
+    const LIFTS=['felt','magnet','pawn'],LIFT_H=2.4;
+    Object.values(L).forEach(g=>scene.add(g));
+
+    /* base and its side posts */
+    cutBox('base',-2.5,2.5,0,0.4,-2.5,0xefefef,0xe4e4e4,L.base);
+    cutBox('base',-2.5,-2.2,0.4,2.6,-2.5,0xefefef,0xe4e4e4,L.base);
+    cutBox('base',2.2,2.5,0.4,2.6,-2.5,0xefefef,0xe4e4e4,L.base);
+    anchor('base',L.base,-1.4,0.2,0);
+
+    /* top sheet */
+    cutBox('sheet',-2.5,2.5,2.6,3.05,-2.5,0xfdf3dc,0xfdf3dc,L.sheet);
+    anchor('sheet',L.sheet,2.5,2.83,0);
+
+    /* LED on its strip piece, cut through the middle like the square */
+    cutBox('led',-0.6,0.6,2.3,2.42,-0.5,0x2a2a2a,0x808080,L.parts);
+    cutBox('led',-0.27,0.27,2.42,2.6,-0.27,0xffffff,0xefefef,L.parts);
+    const dieOff=new THREE.Color(0xc8c8c8);
+    const dieMat=new THREE.MeshBasicMaterial({color:dieOff.clone()});
+    {const d=new THREE.Mesh(new THREE.PlaneGeometry(0.32,0.12),dieMat);d.position.set(0,2.52,0.003);d.userData.part='led';pickables.push(d);L.parts.add(d)}
+    anchor('led',L.parts,0.27,2.5,0);
+
+    /* LED power and data: three wires off each end of the strip piece */
+    const ledW=lit('ledw',0x8a8a8a);
+    [[-0.12,0.95],[-0.26,0.8],[-0.4,0.65]].forEach(([z,y])=>{
+      wire('ledw',[[-2.5,y,z],[-0.6,y,z],[-0.6,2.36,z]],0.035,ledW,L.wires);
+      wire('ledw',[[0.6,2.36,z],[0.6,y,z],[2.5,y,z]],0.035,ledW,L.wires);
+    });
+    anchor('ledw',L.wires,-1.55,0.8,-0.12);
+
+    /* row wire along x, column wire along z (into the board) */
+    wire('row',[[-2.5,1.5,-1.25],[2.5,1.5,-1.25]],0.06,lit('row',0x1e1e1e),L.wires);
+    wire('col',[[-2.0,1.1,-2.5],[-2.0,1.1,0]],0.06,lit('col',0x1e1e1e),L.wires);
+    {const cap=new THREE.Mesh(new THREE.CircleGeometry(0.06,12),flatM('col',0x808080));cap.position.set(-2.0,1.1,0.001);cap.userData.part='col';pickables.push(cap);L.wires.add(cap)}
+    anchor('row',L.wires,2.0,1.5,-1.25);
+    anchor('col',L.wires,-2.0,1.1,0);
+
+    /* reed switch: glass tube, two reeds, a lead at each end */
+    const RZ=-0.6,RY=2.12,RX0=-1.95,RX1=-0.68,RR=0.27;
+    const metal=lit('reed',0x3a3a3a,{metalness:.2,roughness:.6});
+    {const glass=new THREE.MeshStandardMaterial({color:0xe8eefd,transparent:true,opacity:.45,roughness:.2,depthWrite:false});glass.userData.base=glass.color.clone();P('reed').mats.push(glass);
+     const t=mesh('reed',new THREE.CylinderGeometry(RR,RR,RX1-RX0,24),glass,L.parts,40);t.rotation.z=Math.PI/2;t.position.set((RX0+RX1)/2,RY,RZ);t.renderOrder=2;
+     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute([RX0,RY+RR,RZ,RX1,RY+RR,RZ,RX0,RY-RR,RZ,RX1,RY-RR,RZ],3));L.parts.add(new THREE.LineSegments(g,edgeM('reed')))}
+    const reeds=[];
+    [[RX0,0.14,1],[RX1,-0.14,-1]].forEach(([x,y,dir])=>{
+      const piv=new THREE.Group();piv.position.set(x,RY+y,RZ);L.parts.add(piv);
+      const b=new THREE.Mesh(new THREE.BoxGeometry(0.85,0.07,0.12),metal);b.position.x=dir*0.425;b.userData.part='reed';pickables.push(b);piv.add(b);
+      reeds.push(piv)});
+    const leadM=lit('reed',0x9a9a9a,{metalness:.4,roughness:.45});
+    wire('reed',[[RX0,RY+0.14,RZ],[-2.0,RY+0.14,RZ],[-2.0,1.1,RZ]],0.028,leadM,L.parts);
+    wire('reed',[[RX1,RY-0.14,RZ],[-0.5,RY-0.14,RZ],[-0.5,1.8,RZ],[0.85,1.8,RZ],[0.85,2.2,RZ],[1.0,2.2,RZ]],0.028,leadM,L.parts);
+    anchor('reed',L.parts,-1.3,RY-RR,RZ);
+
+    /* diode, black band toward the row wire */
+    {const d=mesh('diode',new THREE.CylinderGeometry(0.16,0.16,0.7,20),lit('diode',0xd99400),L.parts,40);d.rotation.z=Math.PI/2;d.position.set(1.35,2.2,RZ);
+     const band=mesh('diode',new THREE.CylinderGeometry(0.165,0.165,0.13,20),lit('diode',0x121212),L.parts,40);band.rotation.z=Math.PI/2;band.position.set(1.6,2.2,RZ);
+     wire('diode',[[1.7,2.2,RZ],[1.9,2.2,RZ],[1.9,1.5,RZ],[1.9,1.5,-1.25]],0.028,lit('diode',0x9a9a9a,{metalness:.4,roughness:.45}),L.parts)}
+    anchor('diode',L.parts,1.35,2.04,RZ);
+
+    /* felt, magnet and pawn, cut in half, with the magnet in a pocket in the base */
+    const Y0=3.05;
+    halfCyl('felt',1.2,Y0,0.1,0x2a2a2a,0x808080,L.felt);
+    anchor('felt',L.felt,1.2,Y0+0.05,0);
+    halfCyl('magnet',0.5,Y0+0.1,0.3,0x808080,0x808080,L.magnet);
+    anchor('magnet',L.magnet,0.5,Y0+0.25,0);
+    {const b=Y0+0.1,prof=[[1.2,0],[1.2,0.35],[1.05,0.47],[0.82,0.53],[0.6,0.85],[0.46,1.35],[0.38,1.7],[0.62,1.78],[0.62,1.9],[0.34,1.97]];
+     const hc=2.45,hr=0.55,a0=Math.asin((2.0-hc)/hr);
+     for(let i=0;i<=10;i++){const a=a0+(Math.PI/2-a0)*i/10;prof.push([Math.max(0,hr*Math.cos(a)),hc+hr*Math.sin(a)])}
+     const lath=[[0,0.3],[0.5,0.3],[0.5,0],...prof].map(([r,y])=>new THREE.Vector2(r,y));
+     const pw=mesh('piece',new THREE.LatheGeometry(lath,24,Math.PI/2,Math.PI),lit('piece',0xffffff,{side:THREE.DoubleSide}),L.pawn,30);pw.position.y=b;
+     /* the cut face: the profile mirrored, with a notch for the magnet */
+     const sh=new THREE.Shape();
+     sh.moveTo(-0.5,0);sh.lineTo(-0.5,0.3);sh.lineTo(0.5,0.3);sh.lineTo(0.5,0);
+     prof.forEach(([r,y])=>sh.lineTo(r,y));
+     prof.slice().reverse().forEach(([r,y])=>{if(r>0.0001)sh.lineTo(-r,y)});
+     sh.lineTo(-0.5,0);
+     const cf=mesh('piece',new THREE.ShapeGeometry(sh),flatM('piece',0xefefef),L.pawn);cf.position.set(0,b,0.002);
+     anchor('piece',L.pawn,0.55,b+2.45,0)}
+
+    /* dimension line, one square, 5 cm */
+    const yD=-0.55,zD=0.35,tk=0.15;
+    {const pts=[-2.5,yD,zD,2.5,yD,zD,-2.5,yD-tk,zD,-2.5,yD+tk,zD,2.5,yD-tk,zD,2.5,yD+tk,zD,-2.5,-0.05,0.02,-2.5,yD-tk,zD,2.5,-0.05,0.02,2.5,yD-tk,zD];
+     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pts,3));
+     scene.add(new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:0x121212})))}
+    const dimA=new THREE.Vector3(0,yD,zD),dimL=new THREE.Vector3(-2.5,yD-tk,zD),dimR=new THREE.Vector3(2.5,yD-tk,zD);
+
+    /* ---------- state ---------- */
+    function setSel(id){
+      Object.entries(PART).forEach(([k,p])=>{
+        const on=k===id;
+        p.mats.forEach(m=>{m.color.copy(m.userData.base);if(on)m.color.lerp(COBALT,m.userData.base.getHSL({}).l<.25?.55:.4)});
+        p.edges.forEach(m=>m.color.set(on?0x1d4ed8:0x121212));
+      });
+      req()}
+    function applyState(){
+      const e=ST.ex,lf=ST.lift;
+      Object.entries(L).forEach(([k,g])=>{g.position.y=EXP[k]*e+(LIFTS.includes(k)?lf*LIFT_H:0)});
+      const closed=lf<0.2;
+      reeds.forEach(p=>p.rotation.z=closed?-0.157:0);
+      if(closed)dieMat.color.set(0x1d4ed8);else dieMat.color.copy(dieOff);
+    }
+
+    /* ---------- camera ---------- */
+    const DIR=new THREE.Vector3(0.42,0.2,1).normalize();
+    let moved=false,W=0,H=0,colW=100;
+    const tmpCam=new THREE.PerspectiveCamera();
+    function frame(){
+      const top=6.3+EXP.pawn*ST.ex+LIFT_H*ST.lift,bot=-0.75;
+      const tgt=new THREE.Vector3(0,(top+bot)/2,-1.1);
+      tmpCam.copy(camera);
+      const f=Math.max(.3,(W-2*colW-30)/W),C=[];
+      for(const x of[-2.6,2.6])for(const y of[bot,top])for(const z of[-2.5,0.4])C.push(new THREE.Vector3(x,y,z));
+      let d=25;
+      for(let i=0;i<5;i++){
+        tmpCam.position.copy(tgt).addScaledVector(DIR,d);tmpCam.lookAt(tgt);tmpCam.updateMatrixWorld();
+        let ex=0,ey=0;C.forEach(c=>{const q=c.clone().project(tmpCam);ex=Math.max(ex,Math.abs(q.x));ey=Math.max(ey,Math.abs(q.y))});
+        d*=Math.max(ex/f,ey/.84)}
+      return[tgt.clone().addScaledVector(DIR,d),tgt]}
+    function home(){const[p,t]=frame();camera.position.copy(p);controls.target.copy(t);controls.update()}
+    controls.addEventListener('start',()=>{moved=true});
+    function resetView(){moved=false;home();req()}
+    function setExplode(){
+      const prev=controls.target.y;applyState();
+      if(!moved)home();else{const[,t]=frame(),d=t.y-prev;controls.target.y+=d;camera.position.y+=d;controls.update()}
+      req()}
+
+    /* ---------- lift animation ---------- */
+    let raf=0;
+    function animateLift(){
+      cancelAnimationFrame(raf);
+      if(RM){ST.lift=ST.liftTo;applyState();if(!moved)home();req();return}
+      const from=ST.lift,to=ST.liftTo,t0=performance.now(),D=650*Math.abs(to-from)+1;
+      const step=now=>{const k=Math.min(1,(now-t0)/D),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;ST.lift=from+(to-from)*e;applyState();if(!moved)home();req();if(k<1)raf=requestAnimationFrame(step)};
+      raf=requestAnimationFrame(step)}
+
+    /* ---------- labels that follow the parts ---------- */
+    const v=new THREE.Vector3();
+    const proj=o=>{o.getWorldPosition(v);v.project(camera);return[(v.x+1)/2*W,(1-v.y)/2*H]};
+    const labH=new Map();
+    function measureLabels(){labEls.forEach((el,id)=>{el.style.width=colW+'px';labH.set(id,el.offsetHeight)})}
+    function placeLabels(){
+      const items={l:[],r:[]};
+      PARTS.forEach(p=>{const a=PART[p.id]&&PART[p.id].anchor;if(!a)return;const[x,y]=proj(a);items[p.side].push({id:p.id,x,y,h:labH.get(p.id)||20})});
+      let svg='';
+      ['l','r'].forEach(side=>{
+        const arr=items[side].sort((a,b)=>a.y-b.y),gap=4,pad=6;
+        let y=pad;arr.forEach(it=>{it.t=Math.max(y,it.y-it.h/2);y=it.t+it.h+gap});
+        let lim=H-pad;for(let i=arr.length-1;i>=0;i--){const it=arr[i];if(it.t+it.h>lim)it.t=lim-it.h;lim=it.t-gap}
+        arr.forEach(it=>{
+          const el=labEls.get(it.id),lx=side==='l'?6:W-colW-6;
+          el.style.transform=`translate(${lx}px,${Math.round(it.t)}px)`;
+          const ex=side==='l'?6+colW+3:W-colW-9,ey=it.t+Math.min(it.h/2,10);
+          svg+=`<line x1="${it.x.toFixed(1)}" y1="${it.y.toFixed(1)}" x2="${ex.toFixed(1)}" y2="${ey.toFixed(1)}"${it.id===ST.sel?' class="on"':''}/>`;
+        });
+      });
+      lines.innerHTML=svg;
+      let dy=0;[dimL,dimR].forEach(o=>{v.copy(o).project(camera);dy=Math.max(dy,(1-v.y)/2*H)});
+      v.copy(dimA).project(camera);
+      const dx=(v.x+1)/2*W;
+      dimEl.style.transform=`translate(${Math.round(dx-dimEl.offsetWidth/2)}px,${Math.round(Math.min(dy+10,H-dimEl.offsetHeight-2))}px)`;
+    }
+
+    /* ---------- draw on demand, only while the tab is on screen ---------- */
+    let active=false,queued=false;
+    function req(){if(!active||queued)return;queued=true;requestAnimationFrame(()=>{queued=false;if(!active)return;renderer.render(scene,camera);placeLabels()})}
+    function measure(force){
+      const w=wrap.clientWidth,h=wrap.clientHeight;if(!w||!h)return false;
+      if(force||w!==W||h!==H){W=w;H=h;colW=W<520?Math.max(84,Math.min(104,Math.round(W*.26))):W<760?150:180;
+        renderer.setSize(W,H,false);camera.aspect=W/H;camera.updateProjectionMatrix();measureLabels();if(!moved)home()}
+      return true}
+    function setActive(on){active=on;controls.enabled=on&&ST.turn;if(on&&measure())req()}
+    function setTurn(){controls.enabled=active&&ST.turn;cv.style.touchAction=ST.turn?'none':'pan-y'}
+    controls.addEventListener('change',req);
+    new ResizeObserver(()=>{if(measure())req()}).observe(wrap);
+    if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(measure(true))req()});
+
+    /* ---------- tap a part to read about it ---------- */
+    const ray=new THREE.Raycaster(),ndc=new THREE.Vector2();let down=null;
+    cv.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY,t:performance.now()}});
+    cv.addEventListener('pointercancel',()=>{down=null});
+    cv.addEventListener('pointerup',e=>{
+      if(!down)return;const d=Math.hypot(e.clientX-down.x,e.clientY-down.y),dt=performance.now()-down.t;down=null;
+      if(d>6||dt>600)return;
+      const r=cv.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);
+      ray.setFromCamera(ndc,camera);
+      const hit=ray.intersectObjects(pickables,false)[0];
+      const id=hit?hit.object.userData.part:'';
+      select(id&&id===ST.sel?'':id);
+    });
+
+    setTurn();applyState();
+    return{setSel,setExplode,animateLift,resetView,setActive,setTurn};
+  }
+})();
+
+
+/* ---------- tabs, routed on the URL hash ---------- */
+(function(){
+  const tabs=[...document.querySelectorAll('[role=tab]')];
+  const keys=tabs.map(t=>t.dataset.tab);
+  const foot=document.querySelector('.pagefoot');
+  let cur=null;
+  function show(k,focusTab){
+    if(!keys.includes(k))k='model';
+    const changed=k!==cur;cur=k;
+    tabs.forEach(t=>{const on=t.dataset.tab===k;t.setAttribute('aria-selected',String(on));t.tabIndex=on?0:-1;$('#'+t.getAttribute('aria-controls')).hidden=!on});
+    const isModel=k==='model';
+    document.documentElement.classList.toggle('on-model',isModel);
+    foot.hidden=isModel;
+    V3.active=isModel;
+    if(v3api)v3api.setActive(isModel);
+    CUT.tab=k==='how';CUT.update&&CUT.update();
+    const t=tabs[keys.indexOf(k)];
+    if(focusTab)t.focus();
+    if(changed){window.scrollTo(0,0);t.scrollIntoView({block:'nearest',inline:'nearest'})}
+  }
+  function go(k,focusTab){
+    if(location.hash!=='#'+k)location.hash=k;
+    show(k,focusTab);
+  }
+  tabs.forEach((t,i)=>{
+    t.addEventListener('click',()=>go(t.dataset.tab));
+    t.addEventListener('keydown',e=>{
+      let n=null;
+      if(e.key==='ArrowRight')n=(i+1)%tabs.length;
+      else if(e.key==='ArrowLeft')n=(i-1+tabs.length)%tabs.length;
+      else if(e.key==='Home')n=0;
+      else if(e.key==='End')n=tabs.length-1;
+      if(n==null)return;
+      e.preventDefault();go(keys[n],true);
+    });
+  });
+  window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
+  show(location.hash.slice(1));
+})();
+
+/* ---------- boot ---------- */
+function start(data){
+  if(data&&data.v3&&V3MODES[data.v3.mode]){
+    V3.explode=+data.v3.explode||0;V3.mode=data.v3.mode;V3.sel=P3.some(p=>p.id===data.v3.sel)?data.v3.sel:'';V3.sq=Number.isInteger(data.v3.sq)?data.v3.sq:28;
+    window.__v3sync&&window.__v3sync();
+    if(v3api){v3api.setMode(V3.mode);v3api.setExplode(V3.explode);v3api.focus(V3.sel,V3.sq,true)}
+  }
+  if(data&&Array.isArray(data.b)&&data.b.length===64&&typeof data.w==='boolean'&&Array.isArray(data.moves)){S=data;delete S.v3;S.lifted=S.lifted??-1;S.hist=S.hist||[];render()}
+  else loadScene('start');
+}
+start({});
+}
+</script>
+</body>
+</html>
