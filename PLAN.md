@@ -17,7 +17,7 @@ How it knows the pieces: every piece has a magnet underneath, and every square h
 
 You have the ESP32, Arduino Uno and LED strip. Check you also have:
 
-- 64 reed switches (normally open, glass or plastic body)
+- 64 reed switches, normally open (chosen over hall sensors on 21 Dec 2026: simpler wiring, no power needed). Y213 2 x 14 mm glass, Rs 50 each at stem.pk. Bend the legs gently, away from the glass
 - 64 small signal diodes, 1N4148 (these stop false readings when several pieces are down)
 - 32 neodymium disc magnets, about 10 mm x 3 mm, one glued under each piece
 - WS2812B LED strip, at least 64 LEDs (we cut it and use one LED per square)
