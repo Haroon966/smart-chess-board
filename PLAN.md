@@ -15,12 +15,12 @@ How it knows the pieces: every piece has a magnet underneath, and every square h
 
 ## Parts
 
-This is everything for one board, in exact quantities. You have the ESP32 and the LED strip. The board only uses the ESP32 (it has Bluetooth and enough pins), so your Arduino Uno isn't needed. Check you also have:
+This is everything for one board, in exact quantities. You have the ESP32; everything else, the LED strip included, is still to buy. The board only uses the ESP32 (it has Bluetooth and enough pins), so your Arduino Uno isn't needed. Check you also have:
 
 - 64 reed switches, normally open (chosen over hall sensors on 21 Dec 2026: simpler wiring, no power needed). Y213 2 x 14 mm glass, Rs 50 each at stem.pk. Bend the legs gently, away from the glass
 - 64 small signal diodes, 1N4148 (these stop false readings when several pieces are down)
 - 32 neodymium disc magnets, about 10 mm x 3 mm, one glued under each piece
-- 1 WS2812B LED strip, at least 64 LEDs (we cut it and use one LED per square)
+- 1 WS2812B LED strip, at least 64 LEDs (we cut it and use one LED per square). To buy: 2 x 1 m WS2812B 5 V 60 LED/m IP30 strip from Sindh Electronics. on Daraz, Rs 1,000 each, Rs 2,000 (https://www.daraz.pk/products/1m-ws2812b-ip65-ip30-ip67-led-pixel-strip-addressable-strip-for-arduino-60-ledm-i399003161.html). IP30 has no coating, so it's easy to solder. 120 LEDs, you need 64. Test both metres before cutting. Cheaper option: 1 m + 0.5 m of IP65 strip from Fahad Rashid on Daraz, Rs 1,850 for 90 LEDs, but it's coated, so you strip it at every cut (prices-leds.md)
 - 2 x 18650 Li-ion cells, wired in parallel (1S2P). Priced: Li-Ion 3.7V 18650 2000mAh at colgroad.com, Rs 300 each
 - 2 x single 18650 holders, wired plus to plus and minus to minus (two-cell holders usually come wired in series, which is wrong here)
 - 1 USB-C charge and 5 V boost module for one lithium cell, 5 V at 2 A out. Priced: IP5306 5V 2A Type-C module at stem.pk, Rs 210 (colgroad.com doesn't list one)
@@ -31,12 +31,38 @@ This is everything for one board, in exact quantities. You have the ESP32 and th
 - Hook-up wire, 8 m (16 row and column wires of about 45 cm, plus the power wires)
 - 1 perfboard for the ESP32, level shifter, capacitor and resistors
 - 1 buzzer and 1 push button (new game). No screen; the phone app takes its place
-- Board material: a 3 to 6 mm top sheet (MDF, plywood or acrylic) with the squares on it, and a base underneath with room for the wiring
-- 1 chess set with flat felt bases that you can glue magnets under
+- Top sheet: 1 piece, 46 x 46 cm, 3 mm white frosted (opal) acrylic. It has to let the LED light through, so plain MDF or plywood won't show the lights unless you cut a window over every square. 3 mm also keeps the magnet close enough to the reed switch (build step 1 checks this)
+- Square pattern: a printed translucent vinyl sticker, 40 x 40 cm, with the 8 x 8 light and dark squares, stuck on top of the acrylic. A sign or print shop can make it (or paint the dark squares thinly instead)
+- Light dividers: an egg-crate grid of 3 mm MDF or plywood strips, 2 cm tall, 7 strips each way (14 in all), 40 cm long, slotted halfway so they lock together. It stops each LED lighting its neighbours and holds the top sheet up
+- Base: 1 piece, 46 x 46 cm, 6 mm MDF or plywood. The LED strip pieces, switches and wiring sit on it
+- Side walls: 4 strips of wood about 1 cm thick and 3 cm tall, two at 46 cm and two at 44 cm. One wall gets holes for the USB-C port, the rocker switch and the push button
+- Wood glue and a few small screws to hold the walls to the base. The top sheet sits on the walls and dividers, held by screws or a strip of double-sided tape so it can come off for repairs
+- 4 rubber feet for the bottom
+- 1 chess set: a standard set with a king about 7 to 8 cm tall and piece bases no wider than about 3.5 cm, so each piece fits inside a 5 cm square
+- 32 felt pads, about 3 cm round, self-adhesive, to cover each magnet
+- Super glue or epoxy to fix the 32 magnets under the pieces (a 10 mm hole drilled 2 to 3 mm into each base keeps the piece level; otherwise the felt hides the magnet)
+
+The board parts, the chess set, felt and glue are priced on Daraz (prices-daraz.md, checked 22 December 2026). Picks:
+
+- Top sheet: AAM Online Store, 24x24 in acrylic sheet, Milky White 3mm, Rs 1,550. The 18x18 in sheet (Rs 760) is 45.7 cm, 3 mm short, so the 24x24 in one gets cut down
+- Square pattern: Premium Mart custom vinyl print, Rs 2,000. Ask for translucent (backlit) vinyl printed 40 x 40 cm, the listing doesn't say it is. A local print shop may be cheaper
+- Light dividers: Smart Accessories, 4 pcs 16x12 in 3.2 mm MDF, Rs 699 (list price, may be less at checkout)
+- Base: R.Awan Traders, 18 x 18 in 3.5 mm MDF, pack of 2, Rs 850. No 6 mm sheet this size on Daraz, so glue the two sheets for a 7 mm base. It's 45.7 cm, 3 mm under 46 cm
+- Side walls: not on Daraz, a timber shop or cut from MDF. No price
+- Wood glue: Fevicol MR from Shop top, Rs 350
+- Screws: DreamsMart.Pk, 50 pcs 13 mm, Rs 169
+- Rubber feet: NY STORE, pack of 15, Rs 314.88
+- Felt pads: Home Store Imports, 25 mm, 32 pcs, Rs 325 (2.5 cm, not 3 cm)
+- Chess set: Bis Millah fitness, 32 magnetic pieces, 77 mm, Rs 875. The pieces are magnetic: in build step 1, test whether their own magnets trigger a reed switch through the acrylic. If they do, skip the 32 magnets
+- Super glue for the magnets: ELFY 20 g from Waseem HardWare Karachi, Rs 189
+
+Board and pieces from Daraz: Rs 7,321.88, not counting the side walls.
+
+Prices for the electronics from colgroad.com, stem.pk and Daraz (LED strip), side by side, are in the Parts tab, prices-stem.md and prices-leds.md (checked 22 December 2026). Buying each part from the cheapest shop comes to Rs 8,490 (Rs 6,490 plus Rs 2,000 for the LED strip). With the board and pieces, the grand total is Rs 15,811.88 before delivery.
 
 ## Board size
 
-5 cm squares make a 40 cm playing area, plus a border for the button and the ESP32 cable. That's a normal size for home sets. Pick the pieces first and make sure their bases fit inside a square with room to spare.
+8 x 8 squares of 5 cm make a 40 x 40 cm playing area. A 3 cm border all round makes the board 46 x 46 cm outside. The walls are 3 cm tall. The button, the on/off switch and the USB-C port sit in one side wall. That's a normal size for home sets. Pick the pieces first and make sure their bases (no wider than about 3.5 cm) fit inside a square with room to spare.
 
 ## How it's wired
 

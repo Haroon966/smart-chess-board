@@ -8,4 +8,7 @@ Project page: https://haroon966.github.io/smart-chess-board/
 - `PLAN.md`: the build plan
 - `prices-colgroad.md`: part prices from colgroad.com, checked 21 December 2026
 - `prices-battery.md`: battery, charger module and switch prices, checked 22 December 2026
+- `prices-stem.md`: stem.pk prices for every part, checked 22 December 2026
+- `prices-daraz.md`: Daraz prices for the board, the top sheet, the vinyl print, glue, screws, feet, felt and the chess set, checked 22 December 2026
+- `prices-leds.md`: WS2812B LED strip options from Daraz and other shops, checked 22 December 2026
 - `prices-sensors.md`: reed switch and hall sensor prices from other shops, checked 21 December 2026
