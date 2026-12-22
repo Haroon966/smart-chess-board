@@ -1,5 +1,7 @@
 # Smart chess board parts on colgroad.com
 
+The 5 V adapter and DC barrel jack below were dropped on 22 December 2026 when the board switched to a built-in battery. See prices-battery.md for the battery parts.
+
 Checked 21 December 2026. Prices in PKR, the current price shown on each product page (several items show a higher crossed-out regular price; the lower current price is used). Product pages list delivery as a flat Rs 350 across Pakistan, not included below. Found with the store's own product search (WooCommerce Store API and site search), prices confirmed on the product pages.
 
 ## Still to buy

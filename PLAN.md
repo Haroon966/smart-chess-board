@@ -15,19 +15,24 @@ How it knows the pieces: every piece has a magnet underneath, and every square h
 
 ## Parts
 
-You have the ESP32, Arduino Uno and LED strip. Check you also have:
+This is everything for one board, in exact quantities. You have the ESP32 and the LED strip. The board only uses the ESP32 (it has Bluetooth and enough pins), so your Arduino Uno isn't needed. Check you also have:
 
 - 64 reed switches, normally open (chosen over hall sensors on 21 Dec 2026: simpler wiring, no power needed). Y213 2 x 14 mm glass, Rs 50 each at stem.pk. Bend the legs gently, away from the glass
 - 64 small signal diodes, 1N4148 (these stop false readings when several pieces are down)
 - 32 neodymium disc magnets, about 10 mm x 3 mm, one glued under each piece
-- WS2812B LED strip, at least 64 LEDs (we cut it and use one LED per square)
-- 5 V power supply, 4 A or more (64 LEDs at full white draw almost that; we'll cap the brightness)
-- 1000 µF capacitor across the LED power, and a 330 Ω resistor on the LED data line
-- 74AHCT125 level shifter for the LED data line (the ESP32 sends 3.3 V and the strip wants 5 V; it often works without one, but this stops flicker)
+- 1 WS2812B LED strip, at least 64 LEDs (we cut it and use one LED per square)
+- 2 x 18650 Li-ion cells, wired in parallel (1S2P). Priced: Li-Ion 3.7V 18650 2000mAh at colgroad.com, Rs 300 each
+- 2 x single 18650 holders, wired plus to plus and minus to minus (two-cell holders usually come wired in series, which is wrong here)
+- 1 USB-C charge and 5 V boost module for one lithium cell, 5 V at 2 A out. Priced: IP5306 5V 2A Type-C module at stem.pk, Rs 210 (colgroad.com doesn't list one)
+- 1 on/off switch between the module's 5 V out and the board. Priced: 2-Pin On/Off Rocker Switch (Big) at colgroad.com, Rs 30
+- 1 x 1000 µF capacitor across the LED power, and 1 x 330 Ω resistor on the LED data line
+- 1 x 74AHCT125 level shifter for the LED data line (the ESP32 sends 3.3 V and the strip wants 5 V; it often works without one, but this stops flicker)
 - 8 x 10 kΩ resistors (pull-ups for the column pins)
-- A buzzer and 1 push button (new game). No screen; the phone app takes its place
+- Hook-up wire, 8 m (16 row and column wires of about 45 cm, plus the power wires)
+- 1 perfboard for the ESP32, level shifter, capacitor and resistors
+- 1 buzzer and 1 push button (new game). No screen; the phone app takes its place
 - Board material: a 3 to 6 mm top sheet (MDF, plywood or acrylic) with the squares on it, and a base underneath with room for the wiring
-- A chess set with flat felt bases that you can glue magnets under
+- 1 chess set with flat felt bases that you can glue magnets under
 
 ## Board size
 
@@ -51,13 +56,30 @@ Suggested ESP32 pins (DevKit v1):
 | Buzzer | 2 |
 | Button (to ground, internal pull-up) | 15 (new game) |
 
-LEDs: cut 64 single LEDs off the strip and wire them in a snake, a1 to h1, then h2 back to a2, and so on, each one centred under its square. The 5 V and ground go to the supply directly, with power fed in at both ends of the snake, not through the ESP32. The ESP32 ground and LED ground must be joined. Power the ESP32 from the same 5 V supply into its 5V (VIN) pin. While it's plugged into the laptop over USB for flashing, unplug that 5V wire so the two supplies don't fight.
+LEDs: cut 64 single LEDs off the strip and wire them in a snake, a1 to h1, then h2 back to a2, and so on, each one centred under its square.
+
+## Power: a battery inside the board
+
+The board runs from a built-in battery, so there's no wall adapter or cable while you play.
+
+- Two 18650 cells sit in two single holders, wired in parallel (plus to plus, minus to minus). The pack stays at 3.7 V and lasts twice as long as one cell. Use two of the same cell, at the same charge, before you join them.
+- The holders go to the battery pads of the USB-C charge and boost module. It charges the cells from any USB-C phone charger and turns their 3.7 V into 5 V, up to 2 A (stem.pk page: boost output 5 V, 2 A, charging current 2.4 A). Use a phone charger that gives 2 A or more.
+- The module's 5 V out goes through the on/off switch. After the switch, the 5 V and ground go straight to both ends of the LED snake, with the 1000 µF capacitor across them, and to the ESP32's 5V (VIN) pin. Nothing high-current goes through the ESP32.
+- The ESP32 ground, the LED ground and the module ground are all joined.
+- Put the module's USB-C port and the switch in the board's edge, so you can charge it and switch it off without opening it.
+- Before you plug the ESP32 into the laptop over USB, unplug its 5V wire. Switching the board off isn't enough, because the laptop's 5 V would come out of the 5V pin and try to run the LEDs.
+
+The code caps the brightness. Each WS2812B draws about 60 mA at full white, so all 64 would want about 3.8 A. The module gives 2 A at most, and the ESP32 shares it. The rule: keep the whole board under the module's 2 A. In the firmware, FastLED's power limit (`FastLED.setMaxPowerInVoltsAndMilliamps(5, 1500)`) holds the LEDs to 1500 mA and leaves the rest for the ESP32 and buzzer. In a normal game only a few squares are lit, so the cap rarely shows.
+
+The stem.pk page doesn't say whether the module can charge and power the board at the same time. Test it once: with the board on, plug in a charger and check the LEDs and the ESP32 stay up. If they don't, switch off to charge.
+
+How long it runs is a rough guess. Two 2000 mAh cells at 3.7 V hold about 14.8 Wh. At the module's listed 92.5% efficiency that's about 13.7 Wh of 5 V. If the board averages 0.5 A at 5 V (an assumption, 2.5 W), that's about 5 hours of play. Lots of bright lights will shorten it.
 
 ## Build order
 
-1. Test one square. Put a reed switch under your top sheet, slide a piece with a magnet over it and check it switches through the sheet thickness. Try different magnets and sheet thicknesses until it switches reliably on its own square and not from the next one. This step decides everything else, so do it first.
-2. Test one row and the LEDs on a breadboard: 8 switches + diodes and 8 LEDs. I'll give you a test sketch that prints the grid to the serial monitor and lights a square when a piece is on it.
-3. Build the full 8 x 8 grid under the board and run the same test sketch on all 64 squares.
+1. Test one square. Put a reed switch under your top sheet, slide a piece with a magnet over it and check it switches through the sheet thickness. Try different magnets and sheet thicknesses until it switches reliably on its own square and not from the next one. This step decides everything else, so do it first. If you read the switch with the ESP32, run it from a phone charger or the laptop through its own USB port.
+2. Test one row and the LEDs on a breadboard: 8 switches + diodes and 8 LEDs. The ESP32 still runs from a phone charger or the laptop through its own USB port; the 8 test LEDs can take 5 V from its 5V pin if the sketch keeps them dim. I'll give you a test sketch that prints the grid to the serial monitor and lights a square when a piece is on it.
+3. Build the full 8 x 8 grid under the board, lay the LED snake, and fit the battery, the charge and boost module and the switch. Run the same test sketch on all 64 squares, now on battery power.
 4. Flash the chess firmware: rules, lights and buzzer.
 5. Phone app over Bluetooth: messages, move list, promotion choice, new game. Later it can add clocks and play against the computer.
 
@@ -76,7 +98,7 @@ How a turn works in the firmware:
 
 ## Phone app
 
-Bluetooth Low Energy (BLE) fits best: the ESP32 has it built in, it needs no Wi-Fi router, and it works anywhere you take the board. Wi-Fi would only matter for online play, which can come later.
+Bluetooth Low Energy (BLE) fits best: the ESP32 has it built in, it needs no Wi-Fi router, and it works anywhere you take the board. With the battery inside, the board and a phone are all you need, at a table, in the garden or on a trip. Charge the board with the same USB-C charger as the phone. Wi-Fi would only matter for online play, which can come later.
 
 - The board sends each event to the phone: move made (in chess notation), check, checkmate, stalemate, draw, illegal move with the reason.
 - The phone sends back: new game, promotion choice, undo.

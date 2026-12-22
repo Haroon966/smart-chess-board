@@ -7,4 +7,5 @@ Project page: https://haroon966.github.io/smart-chess-board/
 - `index.html`: the project page, with a 3D model, a play demo, wiring, parts with prices and build steps
 - `PLAN.md`: the build plan
 - `prices-colgroad.md`: part prices from colgroad.com, checked 21 December 2026
+- `prices-battery.md`: battery, charger module and switch prices, checked 22 December 2026
 - `prices-sensors.md`: reed switch and hall sensor prices from other shops, checked 21 December 2026

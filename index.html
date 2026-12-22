@@ -412,7 +412,7 @@ code{font-family:var(--font);font-weight:600;background:var(--t-grey);padding:2p
     <symbol id="i-diode" viewBox="0 0 48 48"><path d="M2 24 H14 M34 24 H46" stroke="#121212" stroke-width="3" stroke-linecap="round"/><rect x="13" y="17" width="22" height="14" rx="4" fill="#d99400" stroke="#121212" stroke-width="3"/><rect x="27" y="17" width="5" height="14" fill="#121212"/></symbol>
     <symbol id="i-disc" viewBox="0 0 48 48"><ellipse cx="24" cy="30" rx="15" ry="6" fill="#808080" stroke="#121212" stroke-width="3"/><path d="M9 22 V30 M39 22 V30" stroke="#121212" stroke-width="3"/><ellipse cx="24" cy="22" rx="15" ry="6" fill="#efefef" stroke="#121212" stroke-width="3"/></symbol>
     <symbol id="i-led" viewBox="0 0 48 48"><rect x="10" y="10" width="28" height="28" rx="4" fill="#fff" stroke="#121212" stroke-width="3"/><circle cx="24" cy="24" r="7" fill="#1d4ed8" stroke="#121212" stroke-width="2.5"/></symbol>
-    <symbol id="i-power" viewBox="0 0 48 48"><rect x="6" y="13" width="30" height="22" rx="4" fill="#efefef" stroke="#121212" stroke-width="3"/><path d="M36 20 H42 M36 28 H42" stroke="#121212" stroke-width="3" stroke-linecap="round"/><path d="M23 16 L16 25 H22 L19 32 L27 22 H21 Z" fill="#d99400" stroke="#121212" stroke-width="2" stroke-linejoin="round"/></symbol>
+    <symbol id="i-battery" viewBox="0 0 48 48"><rect x="5" y="14" width="33" height="20" rx="4" fill="#efefef" stroke="#121212" stroke-width="3"/><rect x="38" y="19.5" width="5" height="9" rx="1.5" fill="#121212"/><path d="M24 16.5 L16 25.5 H22 L19.5 31.5 L28 22.5 H22 Z" fill="#d99400" stroke="#121212" stroke-width="2" stroke-linejoin="round"/></symbol>
     <symbol id="i-cap" viewBox="0 0 48 48"><path d="M18 36 V44 M30 36 V44" stroke="#121212" stroke-width="3" stroke-linecap="round"/><rect x="13" y="6" width="22" height="31" rx="5" fill="#1d4ed8" stroke="#121212" stroke-width="3"/><path d="M18 12 V31" stroke="#fff" stroke-width="3" stroke-linecap="round"/></symbol>
     <symbol id="i-res" viewBox="0 0 48 48"><path d="M2 24 H12 M36 24 H46" stroke="#121212" stroke-width="3" stroke-linecap="round"/><rect x="11" y="16" width="26" height="16" rx="6" fill="#fdf3dc" stroke="#121212" stroke-width="3"/><path d="M18 16 V32 M24 16 V32 M30 16 V32" stroke="#121212" stroke-width="2.5"/></symbol>
     <symbol id="i-buzz" viewBox="0 0 48 48"><circle cx="20" cy="24" r="13" fill="#121212"/><circle cx="20" cy="24" r="3" fill="#808080"/><path d="M36 15 Q41 24 36 33 M41 11 Q48 24 41 37" fill="none" stroke="#121212" stroke-width="3" stroke-linecap="round"/></symbol>
@@ -792,14 +792,15 @@ code{font-family:var(--font);font-weight:600;background:var(--t-grey);padding:2p
       <p class="scan-status" id="scanStatus" aria-live="polite"></p>
     </figure>
 
-    <h3 style="margin-top:44px">The LEDs get their own 5 V supply</h3>
+    <h3 style="margin-top:44px">A battery inside the board powers everything</h3>
     <figure class="fig-wide" style="margin-top:10px">
-      <svg class="dg" viewBox="0 0 480 380" role="img" aria-label="Pin 5 goes through a 330 ohm resistor and a 74AHCT125 level shifter to the LED data input at a1. The 5 volt supply feeds both ends of the LED snake, with a 1000 microfarad capacitor across it. The ESP32 ground joins the LED ground. The buzzer is on pin 2 and the new game button on pin 15 to ground.">
+      <svg class="dg" viewBox="0 0 480 474" role="img" aria-label="Two 18650 cells in parallel feed a USB-C charge and boost module. Its 5 volt output goes through an on/off switch to both ends of the LED snake and to the ESP32's 5V pin, with a 1000 microfarad capacitor across the LED power. Pin 5 goes through a 330 ohm resistor and a 74AHCT125 level shifter to the LED data input at a1. All grounds are joined. The buzzer is on pin 2 and the new game button on pin 15 to ground.">
         <rect class="esp" x="10" y="20" width="110" height="350" rx="10"/>
         <text class="b" x="65" y="48" text-anchor="middle">ESP32</text>
         <text class="sm" x="65" y="68" text-anchor="middle">Bluetooth</text>
         <text class="sm" x="65" y="84" text-anchor="middle">built in</text>
         <text class="sm b" x="112" y="155" text-anchor="end">5</text>
+        <text class="sm b" x="112" y="210" text-anchor="end">5V</text>
         <text class="sm b" x="112" y="255" text-anchor="end">GND</text>
         <text class="sm b" x="112" y="285" text-anchor="end">2</text>
         <text class="sm b" x="112" y="335" text-anchor="end">15</text>
@@ -819,24 +820,22 @@ code{font-family:var(--font);font-weight:600;background:var(--t-grey);padding:2p
         <text x="304" y="162" class="sm">at a1</text>
         <text x="414" y="50" text-anchor="end" class="sm">a8 end</text>
         <text x="414" y="170" text-anchor="end" class="sm">a1 end</text>
-        <path class="w" d="M420 40 H444 M420 158 H444 M444 40 V306 M424 306 H444"/>
-        <path class="w" d="M420 56 H464 M420 174 H464 M464 56 V334 M424 334 H464" stroke-dasharray="7 5"/>
-        <circle class="dot" cx="444" cy="40" r="4"/><circle class="dot" cx="444" cy="158" r="4"/>
+        <path class="w" d="M420 40 H444 M420 158 H444 M444 40 V410 M120 205 H444"/>
+        <path class="w" d="M420 56 H464 M420 174 H464 M464 56 V434" stroke-dasharray="7 5"/>
+        <circle class="dot" cx="444" cy="40" r="4"/><circle class="dot" cx="444" cy="158" r="4"/><circle class="dot" cx="444" cy="205" r="4"/>
         <circle class="dot" cx="464" cy="56" r="4"/><circle class="dot" cx="464" cy="174" r="4"/>
         <text x="444" y="14" class="sm b" text-anchor="middle">5 V</text>
-        <line class="w" x1="444" y1="222" x2="451" y2="222"/>
-        <line x1="451" y1="211" x2="451" y2="233" stroke="#121212" stroke-width="3.5"/>
-        <path d="M459 211 Q455 222 459 233" stroke="#121212" stroke-width="3.5" fill="none"/>
-        <line class="w" x1="457" y1="222" x2="464" y2="222"/>
-        <circle class="dot" cx="444" cy="222" r="4"/><circle class="dot" cx="464" cy="222" r="4"/>
-        <text x="436" y="217" text-anchor="end" class="sm b">1000 µF</text>
-        <text x="436" y="234" text-anchor="end" class="sm">across the supply</text>
-        <rect x="300" y="290" width="124" height="60" rx="6" fill="#fdf3dc" stroke="#121212" stroke-width="3"/>
-        <text x="362" y="316" text-anchor="middle" class="b">5 V supply</text>
-        <text x="362" y="337" text-anchor="middle" class="sm">4 A or more</text>
-        <path class="w" d="M120 250 H464" stroke-dasharray="7 5"/>
-        <circle class="dot" cx="464" cy="250" r="4"/>
-        <text x="200" y="242" class="sm" text-anchor="middle">shared ground</text>
+        <text x="128" y="224" class="sm">unplug this wire to flash over USB</text>
+        <line class="w" x1="444" y1="300" x2="451" y2="300"/>
+        <line x1="451" y1="289" x2="451" y2="311" stroke="#121212" stroke-width="3.5"/>
+        <path d="M459 289 Q455 300 459 311" stroke="#121212" stroke-width="3.5" fill="none"/>
+        <line class="w" x1="457" y1="300" x2="464" y2="300"/>
+        <circle class="dot" cx="444" cy="300" r="4"/><circle class="dot" cx="464" cy="300" r="4"/>
+        <text x="436" y="296" text-anchor="end" class="sm b">1000 µF</text>
+        <text x="436" y="313" text-anchor="end" class="sm">across the LED power</text>
+        <path class="w" d="M120 260 H464" stroke-dasharray="7 5"/>
+        <circle class="dot" cx="464" cy="260" r="4"/>
+        <text x="200" y="252" class="sm" text-anchor="middle">shared ground</text>
         <line class="w" x1="120" y1="280" x2="162" y2="280"/>
         <circle cx="176" cy="280" r="14" fill="#121212"/>
         <path class="w" d="M190 280 H204 V296"/>
@@ -848,8 +847,24 @@ code{font-family:var(--font);font-weight:600;background:var(--t-grey);padding:2p
         <path class="w" d="M191 330 H204 V346"/>
         <path class="w" d="M196 346 H212 M199 351 H209 M202 356 H206"/>
         <text x="222" y="336">New game</text>
+        <rect x="128" y="388" width="88" height="64" rx="6" fill="#e8eefd" stroke="#121212" stroke-width="3"/>
+        <rect x="138" y="396" width="56" height="16" rx="4" fill="#fff" stroke="#121212" stroke-width="2.5"/><rect x="194" y="400" width="5" height="8" rx="1.5" fill="#121212"/>
+        <rect x="138" y="420" width="56" height="16" rx="4" fill="#fff" stroke="#121212" stroke-width="2.5"/><rect x="194" y="424" width="5" height="8" rx="1.5" fill="#121212"/>
+        <text x="172" y="470" text-anchor="middle" class="sm">2 x 18650, parallel</text>
+        <path class="w" d="M216 410 H240"/>
+        <path class="w" d="M216 434 H240" stroke-dasharray="7 5"/>
+        <rect x="240" y="388" width="130" height="64" rx="6" fill="#fdf3dc" stroke="#121212" stroke-width="3"/>
+        <text x="305" y="412" text-anchor="middle" class="b">Charge, 5 V</text>
+        <text x="305" y="432" text-anchor="middle" class="sm">boost module</text>
+        <rect x="290" y="440" width="30" height="9" rx="4" fill="#121212"/>
+        <text x="305" y="470" text-anchor="middle" class="sm">USB-C to charge</text>
+        <path class="w" d="M370 410 H386 M414 410 H444"/>
+        <circle cx="389" cy="410" r="3.5" fill="#fff" stroke="#121212" stroke-width="2.5"/><circle cx="411" cy="410" r="3.5" fill="#fff" stroke="#121212" stroke-width="2.5"/>
+        <line class="w" x1="391" y1="408" x2="410" y2="396"/>
+        <text x="400" y="386" text-anchor="middle" class="sm b">On/off</text>
+        <path class="w" d="M370 434 H464" stroke-dasharray="7 5"/>
       </svg>
-      <figcaption>Solid lines carry 5 V or signals, dashed lines are ground. The LED 5 V and ground come straight from the supply, fed in at both ends of the snake and never through the ESP32. The ESP32 ground and the LED ground must be joined. The button goes to ground and uses the ESP32's internal pull-up.</figcaption>
+      <figcaption>Solid lines carry power or signals, dashed lines are ground. The two cells sit in parallel, so the pack stays at 3.7 V. The module charges them from a USB-C phone charger and turns them into 5 V. That 5 V goes through the on/off switch, then straight to both ends of the LED snake and to the ESP32's 5V pin, never through the ESP32. All the grounds are joined. The button goes to ground and uses the ESP32's internal pull-up.</figcaption>
     </figure>
 
     <h3 style="margin-top:44px">Which pin does what (ESP32 DevKit v1)</h3>
@@ -861,6 +876,7 @@ code{font-family:var(--font);font-weight:600;background:var(--t-grey);padding:2p
         <tr><td>LED data (through 330 Ω and the level shifter)</td><td class="pins">5</td></tr>
         <tr><td>Buzzer</td><td class="pins">2</td></tr>
         <tr><td>Button (to ground, internal pull-up)</td><td class="pins">15 (new game)</td></tr>
+        <tr><td>Power in, from the on/off switch (unplug it while USB is in)</td><td class="pins">5V (VIN) and GND</td></tr>
       </tbody>
     </table>
   </div>
@@ -872,7 +888,7 @@ code{font-family:var(--font);font-weight:600;background:var(--t-grey);padding:2p
       <p>Cut 64 single LEDs off the strip and wire them in a snake. Go a1 to h1, then h2 back to a2, then a3 to h3, and on up to a8. Each LED sits centred under its square.</p>
       <p>In the code, count rank r and file f from 0, so a1 is 0, 0. The LED number for a square is then:</p>
       <p><code style="white-space:nowrap;font-size:15px">i = r * 8 + (r % 2 == 0 ? f : 7 - f)</code></p>
-      <p class="muted">At full white, 64 LEDs draw almost the whole 4 A, so the code caps the brightness. The 1000 µF capacitor sits across the LED power. The 330 Ω resistor and the level shifter keep the data line clean. The ESP32 sends 3.3 V and the strip wants 5 V. It often works without the level shifter, but the shifter stops flicker.</p>
+      <p class="muted">Each LED draws about 60 mA at full white, so all 64 would want about 3.8 A. The charge and boost module gives 2 A at most, and the ESP32 shares that, so the code caps the LEDs (FastLED's power limit, set to 1500 mA). The rule: keep the whole board under the module's 2 A. The 1000 µF capacitor sits across the LED power. The 330 Ω resistor and the level shifter keep the data line clean. The ESP32 sends 3.3 V and the strip wants 5 V. It often works without the level shifter, but the shifter stops flicker.</p>
       <p><button type="button" class="btn" id="chase">Light them in order</button></p>
     </div>
     <figure style="margin-top:0">
@@ -915,15 +931,15 @@ code{font-family:var(--font);font-weight:600;background:var(--t-grey);padding:2p
 <section class="band">
   <div class="wrap">
     <div class="text">
-      <h2>You already have three of the parts</h2>
-      <p>The ESP32, the Arduino Uno and the LED strip are already on your bench, so they start ticked. Tick the rest as you get them. The ticks stay saved in this browser, and the total below only counts what you haven't ticked.</p>
+      <h2>You already have two of the parts</h2>
+      <p>The ESP32 and the LED strip are already on your bench, so they start ticked. Tick the rest as you get them. The ticks stay saved in this browser, and the total below only counts what you haven't ticked.</p>
       <ul class="kit" aria-label="The main parts">
         <li><span class="tile t-blue"><svg aria-hidden="true"><use href="#i-reed"/></svg></span>Reed switch</li>
         <li><span class="tile t-ochre"><svg aria-hidden="true"><use href="#i-diode"/></svg></span>Diode</li>
         <li><span class="tile t-grey"><svg aria-hidden="true"><use href="#i-disc"/></svg></span>Magnet</li>
         <li><span class="tile t-blue"><svg aria-hidden="true"><use href="#i-led"/></svg></span>LED</li>
         <li><span class="tile t-blue"><svg aria-hidden="true"><use href="#i-chip"/></svg></span>ESP32</li>
-        <li><span class="tile t-ochre"><svg aria-hidden="true"><use href="#i-power"/></svg></span>5 V supply</li>
+        <li><span class="tile t-ochre"><svg aria-hidden="true"><use href="#i-battery"/></svg></span>Battery</li>
         <li><span class="tile t-grey"><svg aria-hidden="true"><use href="#i-buzz"/></svg></span>Buzzer</li>
         <li><span class="tile t-grey"><svg aria-hidden="true"><use href="#i-button"/></svg></span>Button</li>
       </ul>
@@ -944,12 +960,13 @@ code{font-family:var(--font);font-weight:600;background:var(--t-grey);padding:2p
         <span class="muted" id="copyNote">Parts you haven't ticked, with shop, price and link.</span>
         <span class="sr" id="copyLive" aria-live="polite"></span>
       </div>
-      <p class="note">Prices from colgroad.com, except the reed switches from stem.pk, checked 21 December 2026. They change, so check before you order. colgroad.com delivery is a flat Rs 350 across Pakistan (as listed on the product pages), stem.pk charges its own, and neither is in the total.</p>
+      <p class="note">Prices from colgroad.com, except the reed switches and the charge and boost module from stem.pk. Checked 21 December 2026, the battery parts 22 December 2026. They change, so check before you order. colgroad.com delivery is a flat Rs 350 across Pakistan (as listed on the product pages), stem.pk charges its own, and neither is in the total.</p>
       <h3>Not found on colgroad.com</h3>
       <ul class="nf">
         <li>Reed switches, normally open (the only reed listing is a wired magnetic door sensor, out of stock, which is the wrong kind for this board). They're priced from stem.pk instead: Y213, 2 x 14 mm glass, Rs 50 each.</li>
         <li>WS2812B LED strip (you already have one)</li>
         <li>74AHCT125 level shifter (the 74126 in the table is a substitute)</li>
+        <li>A USB-C charge and 5 V boost module with 2 A out. It's priced from stem.pk instead: IP5306 module, Rs 210.</li>
       </ul>
       <p class="muted">The top sheet, base and chess set weren't looked up there.</p>
     </div>
@@ -1458,43 +1475,45 @@ $('#chase').addEventListener('click',()=>{
 /* ---------- parts checklist ---------- */
 const PARTS=[
   ['esp32','ESP32 DevKit v1','Runs everything: the switch scan, the rules, the lights and Bluetooth.',true],
-  ['uno','Arduino Uno','Already on hand. This plan wires everything to the ESP32.',true],
   ['strip','WS2812B LED strip, at least 64 LEDs','Cut up, one LED per square.',true],
   ['reed','64 reed switches','Normally open, 2 x 14 mm glass. Bend the legs gently, away from the glass.',false],
   ['diode','64 small signal diodes, 1N4148','They stop false readings when lots of pieces are down.',false],
   ['magnet','32 neodymium disc magnets, about 10 x 3 mm','One glued under each piece.',false],
-  ['psu','5 V power supply, 4 A or more','64 LEDs at full white draw almost that, so the brightness gets capped.',false],
+  ['cell','2 x 18650 Li-ion cells','Wired in parallel, so the pack stays at 3.7 V and runs twice as long as one cell.',false],
+  ['holder','2 x single 18650 holders','One per cell, wired plus to plus and minus to minus.',false],
+  ['boost','USB-C charge and 5 V boost module','Charges the cells from a phone charger and gives 5 V, up to 2 A, to the LEDs and the ESP32.',false],
+  ['switch','On/off switch','Between the module\'s 5 V out and the board.',false],
   ['cap','1000 µF capacitor','Across the LED power.',false],
   ['r330','330 Ω resistor','On the LED data line.',false],
   ['shift','74AHCT125 level shifter','For the LED data line. The ESP32 sends 3.3 V and the strip wants 5 V. It often works without one, but this stops flicker.',false],
   ['pull','8 x 10 kΩ resistors','Pull-ups for the column pins.',false],
   ['buzz','Buzzer','Sounds for checkmate and stalemate.',false],
   ['btn1','1 push button','New game. There\'s no screen, the phone app takes its place.',false],
-  ['wire','Hook-up wire','Solid core, for the 8 row wires, the 8 column wires and the LED power.',false],
-  ['jack','DC barrel jack','So the 5 V adapter plugs into the board.',false],
+  ['wire','Hook-up wire','Solid core, for the 8 row wires, the 8 column wires and the power wires.',false],
   ['perf','Perfboard','Holds the ESP32, the level shifter, the capacitor and the resistors.',false],
   ['top','Top sheet, 3 to 6 mm','MDF, plywood or acrylic, with the squares on it.',false],
   ['base','Base','Goes underneath, with room for the wiring.',false],
   ['set','Chess set with flat felt bases','You glue the magnets under the bases. Pick it first, the bases must fit inside a 5 cm square with room to spare.',false]
 ];
-/* Prices seen on colgroad.com product pages, 21 Dec 2026. price = Rs per unit sold, qty = units to buy. */
+/* Prices seen on the product pages, 21 Dec 2026 (battery parts 22 Dec 2026). price = Rs per unit sold, qty = units to buy. */
 const CG='https://colgroad.com/product/';
 const PRICES={
   esp32:{p:'ESP32 WiFi + Bluetooth Board Type-C (30 Pin) (Pre-Soldered)',u:CG+'esp32-wifi-bluetooth-board-type-c-30-pin-pre-soldered/',price:1050,unit:'each',qty:1,need:'1',ref:true},
-  uno:{p:'Arduino Uno R3 DIP ATMEGA328P Development Board',u:CG+'arduino-uno-r3-dip-atmega328p-development-board/',price:1150,unit:'each',qty:1,need:'1',ref:true},
   strip:{nf:true,need:'64 LEDs'},
   reed:{p:'Y213 Reed Switch 2*14mm Normally Open',u:'https://stem.pk/product/y213-reed-switch-magnetic-control-switch-2-14mm-normally-open-magnetic-induction-switch/',shop:'stem.pk',price:50,unit:'per piece',qty:64,need:'64'},
   diode:{p:'1N4148 Switching Diode (100V 0.2A)',u:CG+'1n4148-zener-diode-100v-0-2a/',price:5,unit:'per piece',qty:64,need:'64'},
   magnet:{p:'10x4mm Mini Round Heavy Duty Neodymium Magnets',u:CG+'10x4mm-mini-round-heavy-duty-neodymium-magnets/',price:40,unit:'per piece',qty:32,need:'32',note:'Closest size to 10 x 3 mm. The 8x3mm ones are Rs 30.'},
-  psu:{p:'5V 4A Professional Adapter for Jetson Nano 5.5mm DC Barrel Jack',u:CG+'5v-4a-professional-adapter-for-jetson-nano-5-5mm-dc-barrel-jack/',price:850,unit:'each',qty:1,need:'1'},
+  cell:{p:'Li-Ion 3.7V 18650 Rechargeable Battery Cell (2000mAh)',u:CG+'li-ion-3-7v-18650-rechargeable-battery-cell-2000mah/',price:300,unit:'per cell',qty:2,need:'2',note:'2000 mAh each. Use two of the same cell, both charged the same.'},
+  holder:{p:'1x 18650 Battery Case Single Cell Holder',u:CG+'1x-18650-battery-case-single-cell-holder/',price:50,unit:'each',qty:2,need:'2',note:'Two-cell holders usually come wired in series (7.4 V), which is wrong here.'},
+  boost:{p:'IP5306 5V 2A Type-c USB High Precision Lithium Battery Charge Protection Converter Booster',u:'https://stem.pk/product/5v-2a-type-c-usb-high-precision-lithium-battery-charge-protection-converter-boost/',shop:'stem.pk',price:210,unit:'each',qty:1,need:'1',note:'5 V at 2 A out, USB-C in. Not on colgroad.com.'},
+  switch:{p:'2-Pin On/Off Rocker Switch (Big)',u:CG+'2-pin-on-off-rocker-switch-big/',price:30,unit:'each',qty:1,need:'1',note:'Snaps into a cut-out in the board\'s edge.'},
   cap:{p:'1000μF 1000uF 25V Electrolytic Polarized Capacitor',u:CG+'1000%ce%bcf-1000uf-25v-electrolytic-polarized-capacitor/',price:40,unit:'each',qty:1,need:'1'},
   r330:{p:'Metal Film Resistors (1Ω – 820Ω) (1/4 Watt)',u:CG+'metal-film-resistors-1%cf%89-820%cf%89-1-4-watt/',price:2,unit:'per piece',qty:1,need:'1',note:'Pick 330Ω on the page.'},
   shift:{p:'74126 Quad 3-State Bus Buffer IC (DIP)',u:CG+'74126-quad-3-state-bus-buffer-ic-dip/',price:90,unit:'each',qty:1,need:'1',note:'Substitute, the 74AHCT125 isn\'t listed. Same job, but its enable pins are active high, so tie them to 5 V instead of ground.'},
   pull:{p:'Metal Film Resistors (1kΩ – 10MΩ) (1/4 Watt)',u:CG+'metal-film-resistors-1k%cf%89-10m%cf%89-1-4-watt/',price:2,unit:'per piece',qty:8,need:'8',note:'Pick 10kΩ on the page.'},
   buzz:{p:'5V Mini Electronic Passive Buzzer',u:CG+'5v-mini-electronic-passive-buzzer/',price:40,unit:'each',qty:1,need:'1',note:'Passive, so the ESP32 can play different tones.'},
   btn1:{p:'Tactile Push Button Switch (Big/Small)',u:CG+'tactile-push-button-switch-big-small/',price:20,unit:'each (big)',qty:1,need:'1',note:'The small size is Rs 5.'},
-  wire:{p:'Hard Core Wire for Breadboard (1 Meter)',u:CG+'hard-core-wire-for-breadboard-1-meter/',price:50,unit:'per metre',qty:10,need:'10 m',note:'16 wires of about 45 cm is roughly 7 m, plus spare.'},
-  jack:{p:'DC Barrel Power Jack Female Connector Wire',u:CG+'dc-barrel-power-jack-female-connector-wire/',price:50,unit:'each',qty:1,need:'1',note:'5.5 x 2.1 mm, fits the adapter above.'},
+  wire:{p:'Hard Core Wire for Breadboard (1 Meter)',u:CG+'hard-core-wire-for-breadboard-1-meter/',price:50,unit:'per metre',qty:8,need:'8 m',note:'16 wires of about 45 cm is about 7.2 m. The rest covers the power wires.'},
   perf:{p:'Big Dotted Veroboard (10cm x 24cm)',u:CG+'big-dotted-veroboard-10cm-x-24cm/',price:200,unit:'each',qty:1,need:'1'}
 };
 const rs=n=>'Rs '+n.toLocaleString('en-US');
@@ -1534,6 +1553,7 @@ function tally(){
     else if(q.nf){prod.innerHTML='<span class="nf">Not found on colgroad.com</span>';nd.textContent=q.need}
     else{
       const a=document.createElement('a');a.href=q.u;a.textContent=q.p;a.rel='noopener';a.target='_blank';prod.appendChild(a);
+      if(q.shop)prod.setAttribute('data-l','Product');
       if(q.shop){const d=document.createElement('div');d.className='pnote';d.textContent='From '+q.shop;prod.appendChild(d)}
       if(q.note){const d=document.createElement('div');d.className='pnote';d.textContent=q.note;prod.appendChild(d)}
       pr.textContent=`${rs(q.price)} ${q.unit}`;nd.textContent=q.need;lt.textContent=rs(q.price*q.qty);
@@ -1558,7 +1578,7 @@ function shoppingList(){
     out.push(`${qty}${q.p}, ${shopOf(q)}, ${rs(q.price)} ${q.unit}, ${rs(lt)}`,`  ${q.u}`);
   });
   if(out.length===2)out.push('Nothing left to buy, everything is ticked.');
-  out.push('',`Total for the priced parts: ${rs(tot)}`+(pend?', plus the reed switches (price to come)':'')+'. Delivery from colgroad.com (Rs 350 flat) is not included.');
+  out.push('',`Total for the priced parts: ${rs(tot)}`+(pend?', plus the reed switches (price to come)':'')+'. Delivery is not included (colgroad.com charges a flat Rs 350, stem.pk charges its own).');
   return out.join('\n');
 }
 (function(){
@@ -1585,11 +1605,11 @@ function shoppingList(){
 
 /* ---------- build steps (Build steps tab and build mode in 3D) ---------- */
 const BSTEPS=[
-  {t:'Test one square',d:'Put one reed switch under a piece of your top sheet. Slide a piece with a magnet over it and check it switches every time on its own square, and never from the next one. Try other magnets or sheet thicknesses until it does. This step decides everything else.'},
-  {t:'Wire one row on a breadboard',d:'Wire 8 reed switches, each with a 1N4148 diode (black band toward the row wire), and 8 LEDs cut from the strip. The test sketch prints the grid to the serial monitor and lights a square when a piece is on it.'},
+  {t:'Test one square',d:'Put one reed switch under a piece of your top sheet. Slide a piece with a magnet over it and check it switches every time on its own square, and never from the next one. Try other magnets or sheet thicknesses until it does. This step decides everything else. If you read the switch with the ESP32, run it from a phone charger or a laptop through its own USB port. The battery comes later.'},
+  {t:'Wire one row on a breadboard',d:'Wire 8 reed switches, each with a 1N4148 diode (black band toward the row wire), and 8 LEDs cut from the strip. The ESP32 still runs from a phone charger or a laptop through its own USB port, and the 8 test LEDs can take their 5 V from its 5V pin if the sketch keeps them dim. The test sketch prints the grid to the serial monitor and lights a square when a piece is on it.'},
   {t:'Build the full grid of switches and diodes',d:'Fix a reed switch and a diode under every square of the base, then run the 8 row wires and the 8 column wires. Run the same test sketch on all 64 squares.'},
   {t:'Lay the LED snake under the squares',d:'Cut 64 single LEDs off the strip and chain them in a snake: a1 to h1, then h2 back to a2, and on up to a8. Centre each one under its square.'},
-  {t:'Add the ESP32, level shifter and power',d:'On the perfboard: the ESP32, the 74AHCT125 level shifter, the 330 Ω resistor on the LED data line, the 8 x 10 kΩ pull-ups and the 1000 µF capacitor across the LED power. The 5 V supply feeds both ends of the snake and the ESP32\'s 5V pin, with the grounds joined.'},
+  {t:'Add the ESP32, level shifter and battery',d:'On the perfboard: the ESP32, the 74AHCT125 level shifter, the 330 Ω resistor on the LED data line, the 8 x 10 kΩ pull-ups and the 1000 µF capacitor across the LED power. Then the two 18650 cells in their holders, wired in parallel, to the charge and boost module, with its USB-C port and the on/off switch in the board\'s edge. The switched 5 V feeds both ends of the snake and the ESP32\'s 5V pin, with the grounds joined.'},
   {t:'Put on the top sheet and frame',d:'Lay the top sheet over the switches and LEDs so every square sits straight over its own switch and LED.'},
   {t:'Glue a magnet under every piece',d:'Glue a magnet under the felt of all 32 pieces and set them up in the start position. The board tracks every game from there.'},
   {t:'Add the button and buzzer, then flash the code',d:'Buzzer on pin 2, new game button from pin 15 to ground. Then flash the chess code: the rules, the lights and the buzzer.'},
@@ -1650,7 +1670,7 @@ const P3=[
    what:'One LED cut off a WS2812B strip. Each one is a small square chip on a piece of strip.',
    does:'It lights its square: legal moves, illegal moves, check, and the checkmate and stalemate patterns.',
    count:'64, one per square, cut from a strip of at least 64.',
-   conn:'Data passes from one LED to the next along the snake. 5 V and ground come from the supply.',
+   conn:'Data passes from one LED to the next along the snake. 5 V and ground come from the battery\'s charge and boost module, through the on/off switch.',
    tip:'Centre each LED under its square.'},
   {id:'snake',name:'LED snake wiring',icon:'i-snake',tint:'t-blue',
    what:'The short wires that chain the 64 LEDs together.',
@@ -1674,7 +1694,7 @@ const P3=[
    what:'A small board with the ESP32 chip under a metal shield, a USB port and two rows of pins.',
    does:'It scans the switches, runs the chess rules, drives the LEDs and buzzer, and talks to the phone over Bluetooth.',
    count:'One, and you already have it.',
-   conn:'Rows 4, 13, 14, 16, 17, 18, 19, 23. Columns 25, 26, 27, 32, 33, 34, 35, 39. LED data 5, buzzer 2, button 15. Its ground joins the LED ground. It runs off the same 5 V supply through its 5V pin; unplug that wire while USB is plugged in for flashing.',
+   conn:'Rows 4, 13, 14, 16, 17, 18, 19, 23. Columns 25, 26, 27, 32, 33, 34, 35, 39. LED data 5, buzzer 2, button 15. Its ground joins the LED ground. It runs off the battery\'s switched 5 V through its 5V pin. Unplug that wire before you plug in USB to flash it; switching off isn\'t enough, because the laptop\'s 5 V would come out of that pin and try to run the LEDs.',
    tip:'Leave room in the border for its cable.'},
   {id:'r330',name:'Resistor, 330 Ω',icon:'i-res',tint:'t-ochre',
    what:'A small resistor on the LED data line.',
@@ -1692,14 +1712,14 @@ const P3=[
    what:'A can-shaped capacitor.',
    does:'It sits across the LED power.',
    count:'One.',
-   conn:'Between the 5 V and ground lines of the LED supply.',
+   conn:'Between the 5 V and ground lines of the LED power, after the on/off switch.',
    tip:'It has a marked negative leg. That leg goes to ground.'},
-  {id:'psu',name:'5 V power supply',icon:'i-power',tint:'t-ochre',
-   what:'A 5 V supply, 4 A or more.',
-   does:'It powers the LEDs.',
-   count:'One.',
-   conn:'5 V and ground go straight to both ends of the LED snake, never through the ESP32. The ESP32 ground joins the LED ground.',
-   tip:'64 LEDs at full white draw almost 4 A, so the code caps the brightness.'},
+  {id:'battery',name:'Battery, charger and on/off switch',icon:'i-battery',tint:'t-ochre',
+   what:'Two 18650 Li-ion cells in single holders, a small USB-C charge and 5 V boost module (IP5306), and a rocker switch.',
+   does:'The cells hold the power. The module charges them from a phone charger and turns their 3.7 V into 5 V, up to 2 A, for the LEDs and the ESP32. The switch turns the board on and off.',
+   count:'Two cells, two holders, one module and one switch.',
+   conn:'The holders are wired in parallel, plus to plus and minus to minus, to the module\'s battery pads. The module\'s 5 V out goes through the switch to both ends of the LED snake and the ESP32\'s 5V pin. Its ground is the shared ground.',
+   tip:'Put the USB-C port and the switch in the board\'s edge so you can charge and switch off without opening it. The code keeps the whole board under the module\'s 2 A.'},
   {id:'buzzer',name:'Buzzer',icon:'i-buzz',tint:'t-grey',
    what:'A small buzzer.',
    does:'It makes the checkmate and stalemate sounds.',
@@ -1899,10 +1919,22 @@ let v3api=null;
     const pu=new THREE.Group();G.base.add(pu);
     for(let j=0;j<8;j++)resistor(-13+j*0.9,1.3,26.5,true,pu);
     reg('pullups',pu);
-    const psu=new THREE.Group();G.base.add(psu);
-    box(10,1.2,6,M(0x808080),12,1.6,-15,psu);
-    box(3,0.05,1.5,M(0xd99400),12,2.22,-15,psu,false);
-    reg('psu',psu);
+    const bat=new THREE.Group();G.base.add(bat);
+    {const hold=M(0x1e1e1e),cellM=M(0x1d4ed8),capM=metal;
+      for(const z of[-16,-14]){
+        box(5.6,0.12,1.6,hold,10,1.06,z,bat);
+        box(0.3,1.4,1.6,hold,7.35,1.7,z,bat);box(0.3,1.4,1.6,hold,12.65,1.7,z,bat);
+        const c=new THREE.Mesh(new THREE.CylinderGeometry(.65,.65,4.7,20),cellM);c.rotation.z=Math.PI/2;c.position.set(10,1.77,z);bat.add(c);
+        const t=new THREE.Mesh(new THREE.CylinderGeometry(.3,.3,.2,12),capM);t.rotation.z=Math.PI/2;t.position.set(12.45,1.77,z);bat.add(t);
+      }
+      box(2.5,0.16,2,M(0x121212),21.6,1.1,-15,bat);
+      box(0.6,0.3,0.6,M(0x2a2a2a),21.2,1.33,-15.4,bat,false);
+      box(0.9,0.32,0.9,metal,22.75,1.34,-15,bat);
+      box(0.06,0.42,1.0,M(0x121212),24.03,1.5,-15,bat,false);
+      box(0.8,1.1,1.4,M(0x121212),23.5,2.1,-9,bat);
+      const rk=box(0.25,0.8,1.1,M(0xe4002b),24.02,2.1,-9,bat);rk.rotation.y=0;rk.rotation.z=0.18;
+    }
+    reg('battery',bat);
     const bz=new THREE.Group();G.base.add(bz);
     cyl(1.8,2.6,ink,-17,2.33,29,bz);cyl(.35,.05,grey,-17,3.65,29,bz);
     reg('buzzer',bz);
@@ -1912,7 +1944,8 @@ let v3api=null;
     const wireMat=new THREE.LineBasicMaterial({color:0x121212});
     const wpts=[V(2,1.06,24.2),V(2,1.06,20),V(2,1.06,20),V(-20,1.06,20),V(2,1.06,20),V(20,1.06,20),
       V(0.6,1.06,28),V(-15,1.06,29),V(3.4,1.06,28.5),V(16.8,1.06,29),V(4.8,1.06,27),V(5.7,1.06,26),V(7.9,1.06,26),V(8.6,1.06,26),
-      V(10.5,1.06,26),V(12,1.06,20),V(12.5,1.06,27),V(12.5,1.06,-12),V(-13,1.06,25.4),V(-6.7,1.06,25.4)];
+      V(10.5,1.06,26),V(12,1.06,20),V(12.5,1.06,27),V(12.5,1.06,-9),V(-13,1.06,25.4),V(-6.7,1.06,25.4),
+      V(12.7,1.06,-15),V(20.35,1.06,-15),V(21.6,1.06,-14),V(23.1,1.06,-9),V(23.1,1.06,-9),V(12.5,1.06,-9)];
     const baseWires=new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(wpts),wireMat);G.base.add(baseWires);
     reg('wires',baseWires);
 
@@ -2017,7 +2050,7 @@ let v3api=null;
     function defaultPieceSq(sq){if(pieceAt[sq])return sq;if(pieceAt[6])return 6;const k=Object.keys(pieceAt);return k.length?+k[0]:6}
 
     /* layer labels */
-    const LABELS=[['pcs',5.5,'Pieces, each with a magnet underneath','Pieces, magnets'],['top',3.6,'Top sheet and frame','Top sheet'],['reed',2.6,'64 reed switches and diodes','Switches, diodes'],['led',2.6,'64 LEDs in snake order','LEDs'],['base',1.5,'Base: ESP32, buzzer, button, 5 V supply','Base, ESP32']];
+    const LABELS=[['pcs',5.5,'Pieces, each with a magnet underneath','Pieces, magnets'],['top',3.6,'Top sheet and frame','Top sheet'],['reed',2.6,'64 reed switches and diodes','Switches, diodes'],['led',2.6,'64 LEDs in snake order','LEDs'],['base',1.5,'Base: ESP32, battery, buzzer, button','Base, ESP32']];
     const labEls=LABELS.map(([,,t])=>{const d=document.createElement('div');d.className='v3lab';d.textContent=t;wrap.appendChild(d);return d});
     const tmp=new THREE.Vector3();
     function placeLabels(W,H){
@@ -2262,7 +2295,7 @@ let v3api=null;
     const PAST_M=new THREE.MeshStandardMaterial({color:0xb4b4b4,roughness:1,transparent:true,opacity:.2,depthWrite:false});
     const PAST_L=new THREE.LineBasicMaterial({color:0x9a9a9a,transparent:true,opacity:.3,depthWrite:false});
     const BO={reed:[reedTube,reedLead],diode:[diode,band,dLead],led:[stripPc,ledMesh],snake:[snakeG],mwires:[matrixWires],bwires:[baseWires],
-      base:[baseGrp],esp32:[esp],shifter:[sh],r330:[r330g],cap:[capG],pullups:[pu],psu:[psu],sheet:[topG,glow],tile:[tileG],pcs:[G.pcs],
+      base:[baseGrp],esp32:[esp],shifter:[sh],r330:[r330g],cap:[capG],pullups:[pu],battery:[bat],sheet:[topG,glow],tile:[tileG],pcs:[G.pcs],
       buzzer:[bz],button:[bt],phone:[phG]};
     const R1=[0,1,2,3,4,5,6,7];
     const BITEMS=[
@@ -2270,7 +2303,7 @@ let v3api=null;
       [{k:'reed',sq:R1},{k:'diode',sq:R1},{k:'led',sq:R1},{k:'pcs',only:1}],
       [{k:'base'},{k:'reed'},{k:'diode'},{k:'mwires'}],
       [{k:'led'},{k:'snake'}],
-      [{k:'esp32'},{k:'shifter'},{k:'r330'},{k:'cap'},{k:'pullups'},{k:'psu'},{k:'bwires'}],
+      [{k:'esp32'},{k:'shifter'},{k:'r330'},{k:'cap'},{k:'pullups'},{k:'battery'},{k:'bwires'}],
       [{k:'sheet'}],
       [{k:'pcs'}],
       [{k:'button'},{k:'buzzer'}],
