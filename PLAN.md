@@ -17,13 +17,13 @@ How it knows the pieces: every piece has a magnet underneath, and every square h
 
 This is everything for one board, in exact quantities. You have the ESP32; everything else, the LED strip included, is still to buy. The board only uses the ESP32 (it has Bluetooth and enough pins), so your Arduino Uno isn't needed. Check you also have:
 
-- 64 reed switches, normally open (chosen over hall sensors on 21 Dec 2026: simpler wiring, no power needed). Y213 2 x 14 mm glass, Rs 50 each at stem.pk. Bend the legs gently, away from the glass
+- 64 reed switches, normally open (chosen over hall sensors on 21 Dec 2026: simpler wiring, no power needed). Y213 2 x 14 mm glass, Rs 50 each, ordered from digilog.pk. Bend the legs gently, away from the glass
 - 64 small signal diodes, 1N4148 (these stop false readings when several pieces are down)
-- 32 neodymium disc magnets, about 10 mm x 3 mm, one glued under each piece
-- 1 WS2812B LED strip, at least 64 LEDs (we cut it and use one LED per square). To buy: 2 x 1 m WS2812B 5 V 60 LED/m IP30 strip from Sindh Electronics. on Daraz, Rs 1,000 each, Rs 2,000 (https://www.daraz.pk/products/1m-ws2812b-ip65-ip30-ip67-led-pixel-strip-addressable-strip-for-arduino-60-ledm-i399003161.html). IP30 has no coating, so it's easy to solder. 120 LEDs, you need 64. Test both metres before cutting. Cheaper option: 1 m + 0.5 m of IP65 strip from Fahad Rashid on Daraz, Rs 1,850 for 90 LEDs, but it's coated, so you strip it at every cut (prices-leds.md)
+- 32 neodymium disc magnets, about 10 mm x 3 mm, one glued under each piece. Bought now for testing; if the magnetic chess set's own magnets trigger the reed switches, the board doesn't need them
+- 1 WS2812B LED strip, at least 64 LEDs (we cut it and use one LED per square). Ordered: the 5V 5 Meter Addressable LED Strip WS2812B 30 LED Per Meter from digilog.pk, Rs 4,540 (150 LEDs, cut 64). Daraz has a cheaper 2 m strip (2 x 1 m, 60 LED/m IP30, Sindh Electronics., Rs 2,000, prices-leds.md), but the 5 m reel was chosen
 - 2 x 18650 Li-ion cells, wired in parallel (1S2P). Priced: Li-Ion 3.7V 18650 2000mAh at colgroad.com, Rs 300 each
 - 2 x single 18650 holders, wired plus to plus and minus to minus (two-cell holders usually come wired in series, which is wrong here)
-- 1 USB-C charge and 5 V boost module for one lithium cell, 5 V at 2 A out. Priced: IP5306 5V 2A Type-C module at stem.pk, Rs 210 (colgroad.com doesn't list one)
+- 1 USB-C charge and 5 V boost module for one lithium cell, 5 V at 2 A out. Ordered: IP5306 5V 2A Type-C module from digilog.pk, Rs 210 (colgroad.com doesn't sell one)
 - 1 on/off switch between the module's 5 V out and the board. Priced: 2-Pin On/Off Rocker Switch (Big) at colgroad.com, Rs 30
 - 1 x 1000 µF capacitor across the LED power, and 1 x 330 Ω resistor on the LED data line
 - 1 x 74AHCT125 level shifter for the LED data line (the ESP32 sends 3.3 V and the strip wants 5 V; it often works without one, but this stops flicker)
@@ -31,38 +31,94 @@ This is everything for one board, in exact quantities. You have the ESP32; every
 - Hook-up wire, 8 m (16 row and column wires of about 45 cm, plus the power wires)
 - 1 perfboard for the ESP32, level shifter, capacitor and resistors
 - 1 buzzer and 1 push button (new game). No screen; the phone app takes its place
-- Top sheet: 1 piece, 46 x 46 cm, 3 mm white frosted (opal) acrylic. It has to let the LED light through, so plain MDF or plywood won't show the lights unless you cut a window over every square. 3 mm also keeps the magnet close enough to the reed switch (build step 1 checks this)
+- Top sheet: 1 piece, 18 x 18 in (45.7 cm), 3 mm white frosted (opal) acrylic. It has to let the LED light through, so plain MDF or plywood won't show the lights unless you cut a window over every square. 3 mm also keeps the magnet close enough to the reed switch (build step 1 checks this)
 - Square pattern: a printed translucent vinyl sticker, 40 x 40 cm, with the 8 x 8 light and dark squares, stuck on top of the acrylic. A sign or print shop can make it (or paint the dark squares thinly instead)
 - Light dividers: an egg-crate grid of 3 mm MDF or plywood strips, 2 cm tall, 7 strips each way (14 in all), 40 cm long, slotted halfway so they lock together. It stops each LED lighting its neighbours and holds the top sheet up
-- Base: 1 piece, 46 x 46 cm, 6 mm MDF or plywood. The LED strip pieces, switches and wiring sit on it
-- Side walls: 4 strips of wood about 1 cm thick and 3 cm tall, two at 46 cm and two at 44 cm. One wall gets holes for the USB-C port, the rocker switch and the push button
-- Wood glue and a few small screws to hold the walls to the base. The top sheet sits on the walls and dividers, held by screws or a strip of double-sided tape so it can come off for repairs
-- 4 rubber feet for the bottom
+- Base: 1 piece, 18 x 18 in (45.7 cm), 6 to 7 mm MDF or plywood. The LED strip pieces, switches and wiring sit on it
+- Side walls: 4 strips of wood about 1 cm thick and 3 cm tall, two at 45.7 cm and two at 43.7 cm. One wall gets holes for the USB-C port, the rocker switch and the push button
+- Wood glue (Fevicol) to hold the walls to the base. The top sheet sits on the walls and dividers, held by a strip of double-sided tape so it can come off for repairs
 - 1 chess set: a standard set with a king about 7 to 8 cm tall and piece bases no wider than about 3.5 cm, so each piece fits inside a 5 cm square
-- 32 felt pads, about 3 cm round, self-adhesive, to cover each magnet
-- Super glue or epoxy to fix the 32 magnets under the pieces (a 10 mm hole drilled 2 to 3 mm into each base keeps the piece level; otherwise the felt hides the magnet)
 
-The board parts, the chess set, felt and glue are priced on Daraz (prices-daraz.md, checked 22 December 2026). Picks:
+Optional, dropped from the order on 22 December 2026: wood screws (the walls are glued), rubber feet (nice to have), felt pads (the magnetic set has felt bottoms) and super glue (only for gluing magnets under pieces, which the magnetic set doesn't need).
 
-- Top sheet: AAM Online Store, 24x24 in acrylic sheet, Milky White 3mm, Rs 1,550. The 18x18 in sheet (Rs 760) is 45.7 cm, 3 mm short, so the 24x24 in one gets cut down
+The board parts and the chess set are priced on Daraz (prices-daraz.md, checked 22 December 2026). Picks:
+
+- Top sheet: AAM Online Store, 18x18 in acrylic sheet, Milky White 3mm, Rs 760 (https://www.daraz.pk/products/18x18-inches-plastic-acrylic-sheet-plexiglass-board-i198470971.html). It's 45.7 cm, the same as the 18 x 18 in base, so it fits without cutting. The 24x24 in sheet from the same seller (Rs 1,550) would only be needed to cut a full 46 cm
 - Square pattern: Premium Mart custom vinyl print, Rs 2,000. Ask for translucent (backlit) vinyl printed 40 x 40 cm, the listing doesn't say it is. A local print shop may be cheaper
 - Light dividers: Smart Accessories, 4 pcs 16x12 in 3.2 mm MDF, Rs 699 (list price, may be less at checkout)
-- Base: R.Awan Traders, 18 x 18 in 3.5 mm MDF, pack of 2, Rs 850. No 6 mm sheet this size on Daraz, so glue the two sheets for a 7 mm base. It's 45.7 cm, 3 mm under 46 cm
+- Base: R.Awan Traders, 18 x 18 in 3.5 mm MDF, pack of 2, Rs 850. No 6 mm sheet this size on Daraz, so glue the two sheets for a 7 mm base. It's 45.7 cm, the same as the top sheet
 - Side walls: not on Daraz, a timber shop or cut from MDF. No price
 - Wood glue: Fevicol MR from Shop top, Rs 350
-- Screws: DreamsMart.Pk, 50 pcs 13 mm, Rs 169
-- Rubber feet: NY STORE, pack of 15, Rs 314.88
-- Felt pads: Home Store Imports, 25 mm, 32 pcs, Rs 325 (2.5 cm, not 3 cm)
-- Chess set: Bis Millah fitness, 32 magnetic pieces, 77 mm, Rs 875. The pieces are magnetic: in build step 1, test whether their own magnets trigger a reed switch through the acrylic. If they do, skip the 32 magnets
-- Super glue for the magnets: ELFY 20 g from Waseem HardWare Karachi, Rs 189
+- Chess set: Bis Millah fitness, 32 magnetic pieces, 77 mm, Rs 875. The pieces are magnetic: in build step 1, test whether their own magnets trigger a reed switch through the acrylic. If they do, the board doesn't need the 32 magnets. It can be bought early for that test
 
-Board and pieces from Daraz: Rs 7,321.88, not counting the side walls.
+Board and pieces from Daraz: Rs 5,534, not counting the side walls.
 
-Prices for the electronics from colgroad.com, stem.pk and Daraz (LED strip), side by side, are in the Parts tab, prices-stem.md and prices-leds.md (checked 22 December 2026). Buying each part from the cheapest shop comes to Rs 8,490 (Rs 6,490 plus Rs 2,000 for the LED strip). With the board and pieces, the grand total is Rs 15,811.88 before delivery.
+Dropped from the order, with the Daraz price seen: wood screws (DreamsMart.Pk, Rs 169), rubber feet (NY STORE, Rs 314.88), felt pads (Home Store Imports, 25 mm, Rs 325) and ELFY 20 g super glue (Waseem HardWare Karachi, Rs 189). Not in any total.
+
+## The order (decided 22 December 2026)
+
+Two parts: the electronics now, for a test build on the bench, and the board body later, once the test works. The ESP32 is already here, so it isn't in any cart.
+
+### Buy now for the test build: Rs 11,088
+
+digilog.pk, subtotal Rs 7,950 (delivery shown at checkout). colgroad.com doesn't sell these three, its store said unavailable:
+
+| Item | Qty | Price | Line total |
+| --- | --- | --- | --- |
+| 5V 5 Meter Addressable LED Strip WS2812B 30 LED Per Meter | 1 | Rs 4,540 | Rs 4,540 |
+| IP5306 5V 2A Type-c USB High Precision Lithium Battery Charge Protection Converter Booster USB Port Without Soldering | 1 | Rs 210 | Rs 210 |
+| Y213 Reed Switch Magnetic Control Switch 2*14mm Normally Open | 64 | Rs 50 | Rs 3,200 |
+
+colgroad.com, 13 items, subtotal Rs 3,138 (delivery chosen at checkout; it was a flat Rs 350 when checked):
+
+| Item | Qty | Price | Line total |
+| --- | --- | --- | --- |
+| 1N4148 diode | 64 | Rs 5 | Rs 320 |
+| 10x4mm neodymium magnets | 32 | Rs 40 | Rs 1,280 |
+| 18650 2000mAh cell | 2 | Rs 300 | Rs 600 |
+| Single 18650 holder | 2 | Rs 50 | Rs 100 |
+| 2-pin rocker switch (big) | 1 | Rs 30 | Rs 30 |
+| 1000uF 25V capacitor | 1 | Rs 40 | Rs 40 |
+| 330 Ω metal film resistor | 1 | Rs 2 | Rs 2 |
+| 10 kΩ metal film resistor | 8 | Rs 2 | Rs 16 |
+| 74126 quad bus buffer (DIP) | 1 | Rs 90 | Rs 90 |
+| 5V passive buzzer | 1 | Rs 40 | Rs 40 |
+| Tactile push button (big) | 1 | Rs 20 | Rs 20 |
+| Hard core wire, 1 m | 8 | Rs 50 | Rs 400 |
+| Big dotted veroboard 10 x 24 cm | 1 | Rs 200 | Rs 200 |
+
+The 32 magnets are bought now for testing. If the Daraz chess set's magnets trigger the reed switches (build step 1), the board doesn't need them.
+
+### Buy later for the board body: Rs 5,534
+
+Daraz, several sellers, delivery extra per seller:
+
+| Item | Seller | Price |
+| --- | --- | --- |
+| Milky white acrylic 3 mm, 18 x 18 in | AAM Online Store | Rs 760 |
+| Custom vinyl chessboard print, 40 x 40 cm (ask for translucent, backlit vinyl) | Premium Mart | Rs 2,000 |
+| MDF 3.2 mm, 4 pcs 16 x 12 in (light dividers) | Smart Accessories | Rs 699 |
+| MDF 18 x 18 in, 3.5 mm, pack of 2 (base) | R.Awan Traders | Rs 850 |
+| Fevicol MR wood glue | Shop top | Rs 350 |
+| Magnetic chess pieces, 77 mm, set of 32 | Bis Millah fitness | Rs 875 |
+
+The chess set can be bought early, to test its magnets on the reed switches.
+
+Local timber shop: wood strips for the side walls. Not priced.
+
+Dropped, optional, not in the totals: felt pads (Rs 325; the magnetic set's listing says felt bottoms), wood screws (Rs 169; the walls are glued with Fevicol), ELFY super glue (Rs 189; only for gluing magnets under pieces, not needed with the magnetic set), rubber feet (Rs 314.88; nice to have, skipped for now).
+
+### Totals
+
+- Buy now, test build: Rs 11,088 (digilog.pk Rs 7,950 plus colgroad.com Rs 3,138)
+- Buy later, board body: Rs 5,534 (was Rs 7,321.88 before the trim)
+- Whole project: Rs 16,622, plus delivery from each shop and the wall wood
+
+The shop-by-shop comparison (colgroad.com, stem.pk, Daraz, digilog.pk) is still in the Parts tab, prices-stem.md and prices-leds.md. Buying each part from the cheapest shop would come to Rs 14,024 (it was Rs 15,811.88 before the trim), mostly because of the cheaper Daraz LED strip, but the order above is what's being bought.
 
 ## Board size
 
-8 x 8 squares of 5 cm make a 40 x 40 cm playing area. A 3 cm border all round makes the board 46 x 46 cm outside. The walls are 3 cm tall. The button, the on/off switch and the USB-C port sit in one side wall. That's a normal size for home sets. Pick the pieces first and make sure their bases (no wider than about 3.5 cm) fit inside a square with room to spare.
+8 x 8 squares of 5 cm make a 40 x 40 cm playing area. A 3 cm border all round makes the board about 46 x 46 cm outside (45.7 cm, 18 x 18 in, with the Daraz sheets). The walls are 3 cm tall. The button, the on/off switch and the USB-C port sit in one side wall. That's a normal size for home sets. Pick the pieces first and make sure their bases (no wider than about 3.5 cm) fit inside a square with room to spare.
 
 ## How it's wired
 

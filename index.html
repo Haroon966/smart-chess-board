@@ -360,6 +360,38 @@ td.pins{font-variant-numeric:tabular-nums;font-weight:600}
 .sum ul.nf{margin:0 0 10px;padding-left:1.2em}
 .sum ul.nf li{margin:4px 0}
 .tally{color:var(--muted);margin:14px 0 0}
+/* your order */
+.ophase{margin-top:40px;padding-top:18px;border-top:3px solid var(--ink)}
+.ophase > h3{margin:0;font-size:1.45rem}
+.ophase > .onote{margin:6px 0 0;color:var(--muted);max-width:66ch}
+.oshop{margin-top:30px}
+.oshop h4{margin:0;font-size:1.2rem}
+.odrop ul.nf{margin:0;padding-left:1.2em;max-width:66ch}
+.odrop ul.nf li{margin:4px 0}
+.oshop .onote{margin:4px 0 10px;color:var(--muted);max-width:66ch}
+.order td.item a{font-weight:600}
+.order .pk{display:block;color:var(--muted);font-size:.9rem;margin-top:2px}
+.order .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.order th.num{text-align:right}
+.order tfoot td{font-weight:700;border-bottom:0;border-top:2px solid var(--ink)}
+.order tr.got td,.order tr.got a{color:var(--grey)}
+.order .gotn[hidden]{display:none}
+.otot{max-width:66ch;margin-top:30px}
+.otot li:first-child{border-top:3px solid var(--ink)}
+.otot li.gt{font-size:1.15rem}
+.ocmp{color:var(--muted);max-width:66ch;margin:6px 0 0}
+@media (max-width:759px){
+  .order thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .order,.order tbody,.order tfoot{display:block}
+  .order tr{display:flex;flex-wrap:wrap;gap:2px 18px;padding:10px 0;border-bottom:1px solid var(--rule)}
+  .order td{display:block;border:0;padding:2px 0}
+  .order td.item{flex:1 1 100%;overflow-wrap:anywhere}
+  .order .num{text-align:left;white-space:nowrap}
+  .order td[data-l]::before{content:attr(data-l) ": ";color:var(--muted);font-weight:400}
+  .order tfoot tr{border-bottom:0;border-top:2px solid var(--ink);flex-wrap:nowrap;justify-content:space-between}
+  .order tfoot td{border:0}
+  .order tfoot td.item{flex:1 1 auto}
+}
 @media (max-width:759px){
   .parts thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
   .parts,.parts tbody{display:block}
@@ -949,6 +981,17 @@ code{font-family:var(--font);font-weight:600;background:var(--t-grey);padding:2p
 </section>
 </section>
 <section class="tabpanel" id="panel-parts" role="tabpanel" aria-labelledby="tab-parts" tabindex="0" hidden>
+<section class="band" id="order">
+  <div class="wrap">
+    <div class="text">
+      <h2>Your order, now and later</h2>
+      <p>Decided 22 December 2026, in two parts. Buy the electronics now from digilog.pk and colgroad.com and test them on the bench. Once the test build works, buy the board body from Daraz and wood for the side walls from a local timber shop. The ESP32 is already on your bench, so it isn't in any cart.</p>
+    </div>
+    <div id="orderView"></div>
+    <ul class="ptot otot" id="orderTotals" aria-label="Order totals"></ul>
+    <p class="ocmp">Delivery isn't included. digilog.pk shows its charge at checkout, colgroad.com lets you choose at checkout (it was a flat Rs 350 when checked), and Daraz charges per seller. If the chess set's magnets trigger the reed switches, the 32 colgroad.com magnets aren't needed in the board; they're bought now for testing. The shop comparison below is still there for reference. It doesn't always match your order: Daraz has a 2 m LED strip for less, but you chose the 5 m reel.</p>
+  </div>
+</section>
 <section class="band">
   <div class="wrap">
     <div class="text">
@@ -965,7 +1008,8 @@ code{font-family:var(--font);font-weight:600;background:var(--t-grey);padding:2p
         <li><span class="tile t-grey"><svg aria-hidden="true"><use href="#i-button"/></svg></span>Button</li>
       </ul>
     </div>
-    <h3 class="ptitle">Parts and prices</h3>
+    <h3 class="ptitle">Parts and prices at each shop</h3>
+    <p class="ocmp">Every shop that was checked, side by side. Your order above is what you're buying.</p>
     <div class="tscroll">
       <table class="parts">
         <thead><tr><th scope="col">Have it</th><th scope="col">Part</th><th scope="col" class="num">Need</th><th scope="col" class="shopc">Where to buy</th></tr></thead>
@@ -979,15 +1023,16 @@ code{font-family:var(--font);font-weight:600;background:var(--t-grey);padding:2p
       <p class="tally" id="tally" aria-live="polite"></p>
       <div class="copyrow">
         <button type="button" class="btn" id="copyList">Copy shopping list</button>
-        <span class="muted" id="copyNote">Parts you haven't ticked, grouped by shop, with prices and links. Electronics from the cheapest shop, the board and pieces from Daraz.</span>
+        <span class="muted" id="copyNote">Your order in two parts, now (digilog.pk, colgroad.com) and later (Daraz, the timber shop), with prices and links. Parts you've ticked are left out.</span>
         <span class="sr" id="copyLive" aria-live="polite"></span>
       </div>
-      <p class="note">Prices from colgroad.com, stem.pk and Daraz, checked 22 December 2026. They change, so check before you order. Delivery isn't included (colgroad.com charges a flat Rs 350; stem.pk shows its charge at checkout, and pickup from its shop on Mall Road, Lahore is free; Daraz delivery is extra too). Each shop means another delivery charge. One Daraz price (the divider MDF) is the list price and may be lower at checkout.</p>
+      <p class="note">Prices from colgroad.com, stem.pk and Daraz, checked 22 December 2026, and digilog.pk from your cart the same day. They change, so check before you order. Delivery isn't included (colgroad.com charges a flat Rs 350; digilog.pk and stem.pk show their charge at checkout, and pickup from the stem.pk shop on Mall Road, Lahore is free; Daraz delivery is extra too). Each shop means another delivery charge. One Daraz price (the divider MDF) is the list price and may be lower at checkout.</p>
       <h3>Not on colgroad.com</h3>
+      <p class="muted">Its store said the first three are unavailable, so they're in your digilog.pk cart.</p>
       <ul class="nf">
         <li>Reed switches, normally open (the only reed listing is a wired door sensor, out of stock, the wrong kind for this board).</li>
         <li>A USB-C charge and 5 V boost module with 2 A out.</li>
-        <li>WS2812B LED strip. Daraz has it for less than the stem.pk reel.</li>
+        <li>WS2812B LED strip. Daraz has a 2 m strip for less than the 5 m reel at stem.pk and digilog.pk. You chose the 5 m reel (150 LEDs, cut 64).</li>
         <li>74AHCT125 level shifter (the 74126 in the table is a substitute).</li>
       </ul>
       <h3>Not on stem.pk</h3>
@@ -997,8 +1042,8 @@ code{font-family:var(--font);font-weight:600;background:var(--t-grey);padding:2p
       </ul>
       <h3>Not on Daraz</h3>
       <ul class="nf">
-        <li>Wood strips for the side walls. The longest listed was a 37 cm pine plank, shorter than the 46 cm walls. Get them from a timber shop or cut them from MDF. They aren't in the totals.</li>
-        <li>A 6 mm sheet for the base at 46 cm. The table's pick is two 3.5 mm sheets glued together.</li>
+        <li>Wood strips for the side walls. The longest listed was a 37 cm pine plank, shorter than the 45.7 cm walls. Get them from a timber shop or cut them from MDF. They aren't in the totals.</li>
+        <li>A 6 mm sheet for the base at 18 x 18 in. The table's pick is two 3.5 mm sheets glued together.</li>
         <li>Translucent chessboard vinyl. The custom print in the table has to be asked for in translucent vinyl.</li>
       </ul>
     </div>
@@ -1511,7 +1556,7 @@ const PARTS=[
   ['ledstrip','WS2812B LED strip, at least 64 LEDs','Cut up, one LED per square.',false,'e'],
   ['reed','64 reed switches','Normally open, 2 x 14 mm glass. Bend the legs gently, away from the glass.',false,'e'],
   ['diode','64 small signal diodes, 1N4148','They stop false readings when lots of pieces are down.',false,'e'],
-  ['magnet','32 neodymium disc magnets, about 10 x 3 mm','One glued under each piece. You may not need them: the Daraz chess set is magnetic (see the chess set row).',false,'e'],
+  ['magnet','32 neodymium disc magnets, about 10 x 3 mm','One glued under each piece. Bought now for testing. If the Daraz chess set\'s own magnets trigger the reed switches, the board doesn\'t need them (see the chess set row).',false,'e'],
   ['cell','2 x 18650 Li-ion cells','Wired in parallel, so the pack stays at 3.7 V and runs twice as long as one cell.',false,'e'],
   ['holder','2 x single 18650 holders','One per cell, wired plus to plus and minus to minus.',false,'e'],
   ['boost','USB-C charge and 5 V boost module','Charges the cells from a phone charger and gives 5 V, up to 2 A, to the LEDs and the ESP32.',false,'e'],
@@ -1524,17 +1569,17 @@ const PARTS=[
   ['btn1','1 push button','New game. There\'s no screen, the phone app takes its place.',false,'e'],
   ['wire','Hook-up wire','Solid core, for the 8 row wires, the 8 column wires and the power wires.',false,'e'],
   ['perf','Perfboard','Holds the ESP32, the level shifter, the capacitor and the resistors.',false,'e'],
-  ['top','Top sheet, 46 x 46 cm, 3 mm white frosted (opal) acrylic','It has to let the LED light through, so plain MDF or plywood won\'t show the lights unless you cut a window over every square. 3 mm also keeps the magnet close enough to the reed switch (build step 1 checks this).',false,'b'],
+  ['top','Top sheet, 18 x 18 in (45.7 cm), 3 mm white frosted (opal) acrylic','It has to let the LED light through, so plain MDF or plywood won\'t show the lights unless you cut a window over every square. 3 mm also keeps the magnet close enough to the reed switch (build step 1 checks this).',false,'b'],
   ['vinyl','Square pattern, printed translucent vinyl sticker, 40 x 40 cm','The 8 x 8 light and dark squares, stuck on top of the acrylic. You can paint the dark squares thinly instead.',false,'b'],
   ['grid','Light dividers, 3 mm MDF or plywood strips, 2 cm tall, 40 cm long','An egg-crate grid, 7 strips each way, slotted halfway so they lock together. It stops each LED lighting its neighbours and holds the top sheet up.',false,'b'],
-  ['base','Base, 46 x 46 cm, 6 mm MDF or plywood','The LED strip pieces, the switches and the wiring sit on it.',false,'b'],
-  ['walls','Side walls, wood about 1 cm thick and 3 cm tall','Two at 46 cm and two at 44 cm. One wall gets holes for the USB-C port, the rocker switch and the push button.',false,'b'],
-  ['fix','Wood glue and double-sided tape','Glue holds the walls to the base. The top sheet sits on the walls and dividers, held by screws or a strip of tape so it can come off for repairs.',false,'b'],
-  ['screws','Small wood screws','A few, to hold the walls to the base.',false,'b'],
-  ['feet','Rubber feet','For the bottom of the board.',false,'b'],
+  ['base','Base, 18 x 18 in (45.7 cm), 6 to 7 mm MDF or plywood','The LED strip pieces, the switches and the wiring sit on it. The top sheet is the same size.',false,'b'],
+  ['walls','Side walls, wood about 1 cm thick and 3 cm tall','Two at 45.7 cm and two at 43.7 cm, to match the 18 x 18 in base. One wall gets holes for the USB-C port, the rocker switch and the push button.',false,'b'],
+  ['fix','Wood glue and double-sided tape','Glue holds the walls to the base. The top sheet sits on the walls and dividers, held by a strip of double-sided tape so it can come off for repairs.',false,'b'],
   ['set','Chess set','One standard set with a king about 7 to 8 cm tall and piece bases no wider than about 3.5 cm, so each piece fits inside a 5 cm square. Pick it first.',false,'b'],
-  ['felt','Felt pads, about 3 cm round, self-adhesive','One under each piece, covering its magnet.',false,'b'],
-  ['glue','Super glue or epoxy','Fixes the 32 magnets under the pieces. A 10 mm hole drilled 2 to 3 mm into each base keeps the piece level, otherwise the felt hides the magnet.',false,'b']
+  ['screws','Small wood screws','Dropped from the order: the walls are glued to the base with Fevicol instead.',false,'o'],
+  ['feet','Rubber feet','Nice to have under the board. Skipped for now, so not in the order.',false,'o'],
+  ['felt','Felt pads, about 3 cm round, self-adhesive','Dropped from the order: the magnetic chess set\'s listing says its pieces already have felt bottoms.',false,'o'],
+  ['glue','Super glue or epoxy','Only needed to glue the 32 magnets under the pieces. Dropped from the order: the magnetic chess set doesn\'t need it. Buy it later only if its magnets don\'t trigger the reed switches.',false,'o']
 ];
 const KIND={};PARTS.forEach(p=>{KIND[p[0]]=p[4]});
 /* how many each part needs (shown in the Need column) */
@@ -1588,21 +1633,47 @@ const DZ='https://www.daraz.pk/products/';
 const DARAZ={
   ledstrip:{p:'1M - WS2812B IP65, IP30, IP67 LED Pixel Strip Addressable Strip for Arduino 60-Led/M',s:'Sindh Electronics.',u:DZ+'1m-ws2812b-ip65-ip30-ip67-led-pixel-strip-addressable-strip-for-arduino-60-ledm-i399003161.html',pick:'IP30-1M-60LED',price:1000,unit:'per 1 m',qty:2,note:'5 V, 60 LEDs per metre. IP30 has no coating, so it\'s easy to solder. 120 LEDs, you need 64. Test both metres before cutting.',
     alt:{t:'Cheaper option: 1 m + 0.5 m of IP65 strip from Fahad Rashid, Rs 1,850 for 90 LEDs. It\'s coated, so you strip the coating at every cut.',u:DZ+'5-ws2812b-led-rgb-ip65-led-i936079792.html'}},
-  top:{p:'24x24 Inches Plastic Acrylic Sheet Plexiglass Board',s:'AAM Online Store',u:DZ+'24x24-inches-plastic-acrylic-sheet-plexiglass-board-i169644191.html',pick:'Milky White 3mm',price:1550,unit:'each',qty:1,note:'24 x 24 in (61 cm), cut down to 46 cm. The 18 x 18 in sheet is 45.7 cm, 3 mm short.',
-    alt:{t:'18 x 18 in sheet, Rs 760, if 45.7 cm will do.',u:DZ+'18x18-inches-plastic-acrylic-sheet-plexiglass-board-i198470971.html'}},
+  top:{p:'18x18 Inches Plastic Acrylic Sheet Plexiglass Board',s:'AAM Online Store',u:DZ+'18x18-inches-plastic-acrylic-sheet-plexiglass-board-i198470971.html',pick:'Milky White 3mm',price:760,unit:'each',qty:1,note:'18 x 18 in (45.7 cm), the same size as the base, so it fits without cutting.',
+    alt:{t:'24 x 24 in sheet from the same seller, Rs 1,550, only if you want a full 46 cm cut down from 61 cm.',u:DZ+'24x24-inches-plastic-acrylic-sheet-plexiglass-board-i169644191.html'}},
   vinyl:{p:'Customized Vinyl Printing Sheet, Name, Logo & Design Printed, Custom Size',s:'Premium Mart',u:DZ+'-i1976382388.html',price:2000,unit:'each',qty:1,note:'Ask for translucent (backlit) vinyl printed 40 x 40 cm, the listing doesn\'t say it is. A local print shop may be cheaper.'},
   grid:{p:'4Pcs Plain DIY MDF Board for Craft, 12x8 14x10 18x12 inch, Thickness 3.2mm',s:'Smart Accessories',u:DZ+'4pcs-plain-diy-mdf-board-for-craft-unfinished-mdf-board-plain-for-decoupage-mdf-board-for-art-and-craft-12x8-14x10-18x12-inch-thickness-32mm-i503589801.html',pick:'4pcs 16x12 inch',price:699,unit:'per pack of 4',qty:1,note:'3.2 mm sheets, 40.6 x 30.5 cm. One sheet gives about 14 strips of 40 x 2 cm. Rs 699 is the list price, it may be less at checkout.'},
-  base:{p:'Wood Sheet MDF board for Art and Craft, Lippan Art, Resin Art',s:'R.Awan Traders',u:DZ+'wood-sheet-mdf-board-for-art-and-craft-lippan-art-resin-art-and-cut-customize-shape-for-your-art-and-craft-projects-i833821138.html',pick:'3.5 mm pack of 2',price:850,unit:'per pack of 2',qty:1,note:'No 6 mm sheet this size on Daraz. Glue the two 3.5 mm sheets together for a 7 mm base. They\'re 18 x 18 in, 45.7 cm, 3 mm under 46 cm.'},
+  base:{p:'Wood Sheet MDF board for Art and Craft, Lippan Art, Resin Art',s:'R.Awan Traders',u:DZ+'wood-sheet-mdf-board-for-art-and-craft-lippan-art-resin-art-and-cut-customize-shape-for-your-art-and-craft-projects-i833821138.html',pick:'3.5 mm pack of 2',price:850,unit:'per pack of 2',qty:1,note:'No 6 mm sheet this size on Daraz. Glue the two 3.5 mm sheets together for a 7 mm base. 18 x 18 in, 45.7 cm, the same as the top sheet.'},
   walls:{nf:true,text:'Not on Daraz, a timber shop or cut from MDF. No price, not in the totals.'},
   fix:{p:'Fevicol MR, Art & Craft Adhesive Glue, Wood Glue',s:'Shop top',u:DZ+'mr-i206810426.html',price:350,unit:'each',qty:1,note:'Double-sided tape isn\'t in this price.'},
   screws:{p:'DreamsMart Pack of 50pcs 0.5 inch 13mm Drywall Screw Wood Screw Flat Head Phillips',s:'DreamsMart.Pk',u:DZ+'dreamsmart-pack-of-50pcs-05-inch-13mm-drywall-screw-wood-screw-flat-head-phillips-fine-thread-sharp-point-carbon-steel-black-phosphate-i220123365.html',price:169,unit:'per pack of 50',qty:1,note:'13 mm long.'},
   feet:{p:'(Pack of 15) Furniture Feet Pads, Non-Slip Rubber, Self-Adhesive',s:'NY STORE',u:DZ+'pack-of-15-furniture-feet-pads-non-slip-rubber-furniture-pads-self-adhesive-chair-leg-floor-protectors-i782899283.html',price:314.88,unit:'per pack of 15',qty:1},
-  set:{p:'Set of 32 Magnetic Chess Pieces - 77mm',s:'Bis Millah fitness',u:DZ+'32-77-i1947426570.html',price:875,unit:'per set',qty:1,note:'77 mm, felt bottoms. The pieces are magnetic: in build step 1, test whether their own magnets trigger a reed switch through the acrylic. If they do, skip the 32 magnets. The listing doesn\'t give the base width.'},
+  set:{p:'Set of 32 Magnetic Chess Pieces - 77mm',s:'Bis Millah fitness',u:DZ+'32-77-i1947426570.html',price:875,unit:'per set',qty:1,note:'77 mm, felt bottoms. The pieces are magnetic: in build step 1, test whether their own magnets trigger a reed switch through the acrylic. If they do, the board doesn\'t need the 32 magnets. The listing doesn\'t give the base width.'},
   felt:{p:'Self Adhesive Furniture Felt Pads, Sizes 20mm 25mm',s:'Home Store Imports',u:DZ+'20-25-i1952507334.html',pick:'25mm',price:325,unit:'per sheet of 32',qty:1,note:'2.5 cm round, not 3 cm. Exactly 32 pads.'},
-  glue:{p:'ELFY Extra Super and Fast Glue ELFI 20GM and 50GM',s:'Waseem HardWare Karachi',u:DZ+'20-50-i657419246.html',pick:'20GM',price:189,unit:'each',qty:1,note:'20 g super glue, for the magnets.'}
+  glue:{p:'ELFY Extra Super and Fast Glue ELFI 20GM and 50GM',s:'Waseem HardWare Karachi',u:DZ+'20-50-i657419246.html',pick:'20GM',price:189,unit:'each',qty:1,note:'20 g super glue, for the magnets. Dropped from the order.'}
 };
-const SHOPS=[['cg','colgroad.com',PRICES],['sp','stem.pk',STEM],['dz','Daraz',DARAZ]];
-const SHOPNAME={cg:'colgroad.com',sp:'stem.pk',dz:'Daraz'};
+/* digilog.pk prices from the user's cart, 22 Dec 2026 (the shop behind stem.pk, same catalogue). Only the three parts in the cart. */
+const DL='https://digilog.pk/products/';
+const DIGILOG={
+  ledstrip:{p:'5V 5 Meter Addressable LED Strip WS2812B 30 LED Per Meter',u:DL+'5v-5-meter-addressable-led-strip-ws2812b',price:4540,unit:'per 5 m reel',qty:1,note:'150 LEDs on the reel, cut 64.'},
+  reed:{p:'Y213 Reed Switch Magnetic Control Switch 2*14mm Normally Open',u:DL+'y213-reed-switch-magnetic-control-switch-2-14mm-normally-open-magnetic-induction-switch',price:50,unit:'per piece',qty:64},
+  boost:{p:'IP5306 5V 2A Type-c USB High Precision Lithium Battery Charge Protection Converter Booster USB Port Without Soldering',u:'https://digilog.pk/search?q=IP5306',price:210,unit:'each',qty:1}
+};
+const SHOPS=[['cg','colgroad.com',PRICES],['sp','stem.pk',STEM],['dz','Daraz',DARAZ],['dl','digilog.pk',DIGILOG]];
+const SHOPNAME={cg:'colgroad.com',sp:'stem.pk',dz:'Daraz',dl:'digilog.pk'};
+/* the order being placed, decided 22 Dec 2026: these carts, not the cheapest shop for each part */
+const ORDER=[
+  {k:'dl',when:'now',T:DIGILOG,ids:['ledstrip','boost','reed'],note:'colgroad.com doesn\'t sell these three. Delivery shown at checkout.'},
+  {k:'cg',when:'now',T:PRICES,ids:['diode','magnet','cell','holder','switch','cap','r330','pull','shift','buzz','btn1','wire','perf'],note:'13 items. Delivery chosen at checkout (it was a flat Rs 350 when checked).'},
+  {k:'dz',when:'later',T:DARAZ,ids:['top','vinyl','grid','base','fix','set'],note:'The board body and pieces, from several sellers. Delivery extra, charged per seller.'}
+];
+const PHASES=[
+  {when:'now',h:'Buy now for the test build',p:'The electronics, from digilog.pk and colgroad.com. Enough to test the reed switches, the LEDs and the battery on the bench before building the board.',sum:'Test build'},
+  {when:'later',h:'Buy later for the board body',p:'Once the test build works. The board body and pieces from Daraz, and wood for the side walls from a local timber shop.',sum:'Board body'}
+];
+const ORDER_NOTE={magnet:'Bought now for testing. If the Daraz chess set\'s magnets trigger the reed switches, the board doesn\'t need these.',set:'You can buy this one early, to test its magnets on the reed switches.'};
+const ORDER_OTHER=[{id:'walls',when:'later',shop:'Local timber shop',t:'Wood strips for the side walls, about 1 cm thick and 3 cm tall: two at 45.7 cm and two at 43.7 cm. Not priced, not in the totals.'}];
+/* dropped from the order on 22 Dec 2026: still listed in the table, kept out of every total */
+const DROPPED=[
+  {id:'felt',why:'The magnetic chess set\'s listing says the pieces have felt bottoms.'},
+  {id:'screws',why:'The walls are glued to the base with Fevicol.'},
+  {id:'glue',why:'Only for gluing magnets under the pieces, and the magnetic set doesn\'t need them.'},
+  {id:'feet',why:'Nice to have, skipped for now.'}
+];
 const SHORT={esp32:'ESP32',ledstrip:'LED strip',reed:'reed switches',diode:'diodes',magnet:'magnets',cell:'18650 cells',holder:'cell holders',boost:'USB-C charge module',switch:'on/off switch',cap:'capacitor',r330:'330 Ω resistor',shift:'level shifter',pull:'10 kΩ resistors',buzz:'buzzer',btn1:'push button',wire:'hook-up wire',perf:'perfboard',
   top:'top sheet',vinyl:'vinyl print',grid:'divider MDF',base:'base',walls:'side walls',fix:'wood glue',screws:'screws',feet:'rubber feet',set:'chess set',felt:'felt pads',glue:'super glue'};
 const rs=n=>'Rs '+(Math.round(n*100)/100).toLocaleString('en-US',{maximumFractionDigits:2});
@@ -1622,9 +1693,9 @@ function tied(id){
 const offer=(id,k)=>SHOPS.find(s=>s[0]===k)[2][id];
 /* totals for the parts not ticked */
 function totals(){
-  const r={el:{t:0,n:0,by:{cg:0,sp:0,dz:0},dzNames:[]},cg:{t:0,n:0,miss:[],missT:0},sp:{t:0,n:0,miss:[],missT:0},bd:{t:0,n:0,nopr:[]}};
+  const r={el:{t:0,n:0,by:{cg:0,sp:0,dz:0,dl:0},dzNames:[]},cg:{t:0,n:0,miss:[],missT:0},sp:{t:0,n:0,miss:[],missT:0},bd:{t:0,n:0,nopr:[]}};
   PARTS.forEach(([id,,,,kind])=>{
-    if(have[id])return;
+    if(have[id]||kind==='o')return;
     const w=winner(id);
     if(kind==='b'){if(w){r.bd.t+=lineOf(offer(id,w));r.bd.n++}else r.bd.nopr.push(SHORT[id]);return}
     if(!w)return;
@@ -1646,7 +1717,9 @@ function tally(){
   const n=PARTS.filter(p=>have[p[0]]).length;$('#tally').textContent=`${n} of ${PARTS.length} parts ticked.`;
   PARTS.forEach(([id])=>{if(rows[id])rows[id].classList.toggle('owned',!!have[id])});
   const T=totals();
-  $('#ptotal').textContent=(T.el.n||T.bd.n)?`Still to buy: ${rs(T.all)} in all.`:'Everything with a price is ticked.';
+  const O=orderTotals(true);
+  $('#ptotal').textContent=O.n?`Still to buy from your order: ${rs(O.all)} for ${O.n} ${pl(O.n)}, before delivery (now ${rs(O.now)}, later ${rs(O.later)}).`:'Everything in your order is ticked.';
+  markOrder();
   const ul=$('#ptotals');ul.innerHTML='';
   const li=(label,amt,miss,cls)=>{const l=document.createElement('li');if(cls)l.className=cls;const s=document.createElement('span');s.textContent=label+': ';const b=document.createElement('span');b.className='amt';b.textContent=amt;l.append(s,b);if(miss){const m=document.createElement('span');m.className='miss';m.textContent=miss;l.appendChild(m)}ul.appendChild(l)};
   if(T.el.n||T.bd.n){
@@ -1655,8 +1728,8 @@ function tally(){
     if(T.el.by.cg)by.push(`${T.el.by.cg} from colgroad.com`);
     if(T.el.by.dz)by.push(`${T.el.by.dz} from Daraz (${listJoin(T.el.dzNames)})`);
     li('Electronics, cheapest shop for each part',`${rs(T.el.t)} for ${T.el.n} ${pl(T.el.n)}`,T.el.n?`${listJoin(by)}. Where the price is the same, colgroad.com is counted.`:'All ticked.');
-    li('Board and pieces from Daraz',`${rs(T.bd.t)} for ${T.bd.n} ${pl(T.bd.n)}`,T.bd.nopr.length?`Not on Daraz, so not in the total: ${listJoin(T.bd.nopr)}.`:'');
-    li('Grand total',rs(T.all),'Electronics from the cheapest shop plus the board and pieces from Daraz. Delivery isn\'t included.','gt');
+    li('Board and pieces from Daraz',`${rs(T.bd.t)} for ${T.bd.n} ${pl(T.bd.n)}`,(T.bd.nopr.length?`Not on Daraz, so not in the total: ${listJoin(T.bd.nopr)}. `:'')+'The dropped parts aren\'t counted.');
+    li('Grand total at the cheapest shops',rs(T.all),'Electronics from the cheapest shop plus the board and pieces from Daraz, for comparison. Your order above is what you\'re buying. Delivery isn\'t included.','gt');
     if(T.el.n){
       li('Electronics all from colgroad.com where it has them',`${rs(T.cg.t)} for ${T.cg.n} ${pl(T.cg.n)}`,T.cg.miss.length?`Not on colgroad.com: ${listJoin(T.cg.miss)}. With those from the cheapest other shop (${rs(T.cg.missT)}) it comes to ${rs(T.cg.t+T.cg.missT)}.`:'It has every part on the list.','alt');
       li('Electronics all from stem.pk where it has them',`${rs(T.sp.t)} for ${T.sp.n} ${pl(T.sp.n)}`,T.sp.miss.length?`Not on stem.pk: ${listJoin(T.sp.miss)}. With those from the cheapest other shop (${rs(T.sp.missT)}) it comes to ${rs(T.sp.t+T.sp.missT)}.`:'It has every part on the list.','alt');
@@ -1687,12 +1760,72 @@ function offerBlock(q,shop,mark){
   if(q.alt){const n=document.createElement('div');n.className='pnote';const a2=document.createElement('a');a2.href=q.alt.u;a2.rel='noopener';a2.target='_blank';a2.textContent=q.alt.t;n.appendChild(a2);d.appendChild(n)}
   return d;
 }
+/* ---------- your order (Parts tab, top) ---------- */
+/* subtotals per cart; skipTicked leaves out parts ticked in the table */
+function orderTotals(skipTicked){
+  const r={sub:{},n:0,all:0,now:0,later:0,nN:0,nL:0};
+  ORDER.forEach(({k,when,T,ids})=>{r.sub[k]=0;ids.forEach(id=>{if(skipTicked&&have[id])return;r.sub[k]+=lineOf(T[id]);r.n++;if(when==='now')r.nN++;else r.nL++});r[when]+=r.sub[k]});
+  r.all=r.now+r.later;
+  return r;
+}
+const orderRows={};
+function markOrder(){Object.keys(orderRows).forEach(id=>orderRows[id].forEach(tr=>{tr.classList.toggle('got',!!have[id]);const g=tr.querySelector('.gotn');if(g)g.hidden=!have[id]}))}
+(function(){
+  const box=$('#orderView');
+  const mk=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e};
+  const O=orderTotals(false);
+  const shopTable=({k,T,ids,note})=>{
+    const sec=mk('div','oshop');
+    const sub=ids.reduce((a,id)=>a+lineOf(T[id]),0);
+    sec.appendChild(mk('h4','',`${SHOPNAME[k]}, ${rs(sub)}`));
+    sec.appendChild(mk('p','onote',note));
+    const wrap=mk('div','tscroll'),tbl=mk('table','order');
+    tbl.innerHTML='<thead><tr><th scope="col">Item</th><th scope="col" class="num">Qty</th><th scope="col" class="num">Price</th><th scope="col" class="num">Line total</th></tr></thead>';
+    const tb=mk('tbody');
+    ids.forEach(id=>{
+      const q=T[id],tr=mk('tr');
+      const td=mk('td','item'),a=mk('a','',q.p);a.href=q.u;a.rel='noopener';a.target='_blank';td.appendChild(a);
+      const bits=[q.pick?'Pick '+q.pick+'.':'',q.s?'Sold by '+q.s.replace(/\.$/,'')+'.':'',ORDER_NOTE[id]||''].filter(Boolean);
+      if(bits.length)td.appendChild(mk('span','pk',bits.join(' ')));
+      const g=mk('span','pk gotn','Ticked as got in the table below.');g.hidden=true;td.appendChild(g);
+      const c1=mk('td','num',String(q.qty));c1.dataset.l='Qty';
+      const c2=mk('td','num',`${rs(q.price)} ${q.unit}`);c2.dataset.l='Price';
+      const c3=mk('td','num',rs(lineOf(q)));c3.dataset.l='Total';
+      tr.append(td,c1,c2,c3);tb.appendChild(tr);
+      (orderRows[id]=orderRows[id]||[]).push(tr);
+    });
+    const tf=mk('tfoot'),fr=mk('tr'),f1=mk('td','item',`Subtotal, ${ids.length} ${ids.length===1?'item':'items'}`),f2=mk('td','num',rs(sub));
+    f1.colSpan=3;fr.append(f1,f2);tf.appendChild(fr);
+    tbl.append(tb,tf);wrap.appendChild(tbl);sec.appendChild(wrap);return sec;
+  };
+  PHASES.forEach(({when,h,p})=>{
+    const ph=mk('div','ophase');
+    ph.appendChild(mk('h3','',`${h}, ${rs(O[when])}`));
+    ph.appendChild(mk('p','onote',p));
+    ORDER.filter(o=>o.when===when).forEach(o=>ph.appendChild(shopTable(o)));
+    ORDER_OTHER.filter(o=>o.when===when).forEach(({shop,t})=>{const sec=mk('div','oshop');sec.appendChild(mk('h4','',shop));sec.appendChild(mk('p','onote',t));ph.appendChild(sec)});
+    if(when==='later'){
+      const sec=mk('div','oshop odrop');
+      sec.appendChild(mk('h4','','Dropped from the order, optional'));
+      sec.appendChild(mk('p','onote','Taken out on 22 December 2026. Not in any total. Still in the parts table below for reference.'));
+      const ul=mk('ul','nf');
+      DROPPED.forEach(({id,why})=>{const q=DARAZ[id];const l=mk('li');l.append(mk('b','',`${PARTS.find(x=>x[0]===id)[1]}, ${rs(lineOf(q))}. `),document.createTextNode(why));ul.appendChild(l)});
+      sec.appendChild(ul);ph.appendChild(sec);
+    }
+    box.appendChild(ph);
+  });
+  const ul=$('#orderTotals');
+  const li=(label,amt,sub,cls)=>{const l=mk('li',cls||'');l.append(mk('span','',label+': '),mk('span','amt',amt));if(sub)l.appendChild(mk('span','miss',sub));ul.appendChild(l)};
+  li('Buy now, test build',rs(O.now),`digilog.pk ${rs(O.sub.dl)} and colgroad.com ${rs(O.sub.cg)}, plus delivery.`);
+  li('Buy later, board body',rs(O.later),'Daraz, plus delivery and the wood for the side walls.');
+  li('Whole project',rs(O.all),'Plus delivery from each shop and the wood for the side walls.','gt');
+})();
 (function(){
   const tb=$('#partsBody');
   const grp=t=>{const tr=document.createElement('tr');tr.className='grp';const th=document.createElement('th');th.colSpan=4;th.scope='colgroup';th.textContent=t;tr.appendChild(th);tb.appendChild(tr)};
   let lastKind='';
   PARTS.forEach(([id,name,why,,kind])=>{
-    if(kind!==lastKind){grp(kind==='e'?'Electronics':'Board and pieces');lastKind=kind}
+    if(kind!==lastKind){grp(kind==='e'?'Electronics':kind==='o'?'Dropped from the order, optional':'Board and pieces');lastKind=kind}
     const tr=document.createElement('tr');rows[id]=tr;
     tr.innerHTML=`<td class="chk"><label><input type="checkbox"><span class="sr"></span></label></td><td><div class="name"></div><div class="why"></div></td><td class="num" data-l="Need"></td><td class="shopc"><div class="offers"></div></td>`;
     const cb=tr.querySelector('input');cb.checked=!!have[id];
@@ -1714,34 +1847,35 @@ function offerBlock(q,shop,mark){
   tally();
 })();
 
-/* ---------- copy shopping list (electronics from the cheapest shop, board and pieces from Daraz) ---------- */
+/* ---------- copy shopping list (your order: now from digilog.pk and colgroad.com, later from Daraz and a timber shop) ---------- */
 function shoppingList(){
-  const out=['Smart chess board: parts still to buy','Electronics from the cheapest shop for each part (where the price is the same, colgroad.com is used). Board and pieces from Daraz. Prices checked 22 December 2026.',''];
-  const by={sp:[],cg:[],dz:[]},sub={sp:0,cg:0,dz:0},other=[];
-  PARTS.forEach(([id,name])=>{
-    if(have[id])return;
-    const w=winner(id);
-    if(!w){const q=DARAZ[id];if(q&&q.text)other.push(`${NEED[id]} x ${name}. Not on Daraz, get them from a timber shop or cut them from MDF.`);return}
-    const q=offer(id,w),need=NEED[id];
-    const qty=w==='dz'?q.qty+' x ':/^\d+$/.test(need)?need+' x ':need+' of ';
-    sub[w]+=lineOf(q);
-    by[w].push({s:q.s||'',t:`${qty}${q.p}${q.pick?' (pick '+q.pick+')':''}${q.s?', sold by '+q.s.replace(/\.$/,''):''}, ${rs(q.price)} ${q.unit}, ${rs(lineOf(q))}`,u:q.u});
+  const out=['Smart chess board: my order','Decided 22 December 2026, in two parts: the electronics now for a test build, the board body after the test works. The ESP32 I already have.',''];
+  const left=[],O=orderTotals(true);
+  PHASES.forEach(({when,h,sum})=>{
+    const block=[];
+    ORDER.filter(o=>o.when===when).forEach(({k,T,ids})=>{
+      const lines=[];let sub=0;
+      ids.forEach(id=>{
+        if(have[id]){left.push(SHORT[id]);return}
+        const q=T[id];sub+=lineOf(q);
+        lines.push(`${q.qty} x ${q.p}${q.pick?' (pick '+q.pick+')':''}${q.s?', sold by '+q.s.replace(/\.$/,''):''}, ${rs(q.price)} ${q.unit}, ${rs(lineOf(q))}`,`  ${q.u}`);
+        if(ORDER_NOTE[id])lines.push(`  ${ORDER_NOTE[id]}`);
+      });
+      if(lines.length)block.push(`From ${SHOPNAME[k]} (${rs(sub)}):`,...lines,'');
+    });
+    ORDER_OTHER.filter(o=>o.when===when).forEach(({id,shop,t})=>{if(have[id]){left.push(SHORT[id]);return}block.push(`From a ${shop.toLowerCase()} (no price):`,t,'')});
+    if(!block.length)return;
+    out.push(`${h} (${rs(O[when])})`,'',...block);
   });
-  ['sp','cg','dz'].forEach(k=>{
-    if(!by[k].length)return;
-    if(k==='dz')by[k].sort((a,b)=>a.s.localeCompare(b.s));
-    out.push(`From ${SHOPNAME[k]} (${rs(sub[k])}):`);
-    by[k].forEach(x=>out.push(x.t,`  ${x.u}`));out.push('');
-  });
-  if(other.length)out.push('Not on any of the shops (no price, not in the totals):',...other,'');
-  const T=totals();
-  if(!T.el.n&&!T.bd.n)out.push('Nothing left to buy with a price, everything is ticked.');
+  if(!O.n)out.push('Everything in the order is ticked, nothing left to buy.');
   else{
-    out.push(`Electronics, cheapest shop for each part: ${rs(T.el.t)}`);
-    out.push(`Board and pieces from Daraz: ${rs(T.bd.t)}`);
-    out.push(`Grand total: ${rs(T.all)}`);
+    out.push(`Buy now, test build (digilog.pk and colgroad.com): ${rs(O.now)}`);
+    out.push(`Buy later, board body (Daraz): ${rs(O.later)}`);
+    out.push(`Whole project: ${rs(O.all)}`);
   }
-  out.push('','Delivery is not included. colgroad.com charges a flat Rs 350. stem.pk shows its charge at checkout, and pickup from its shop on Mall Road, Lahore is free. Daraz delivery is extra too.');
+  if(left.length)out.push('',`Left out because they're ticked: ${listJoin(left)}.`);
+  out.push('',`Dropped from the order: ${listJoin(DROPPED.map(d=>SHORT[d.id]))}.`);
+  out.push('','Delivery is not included. digilog.pk shows its charge at checkout. colgroad.com delivery is chosen at checkout (it was a flat Rs 350). Daraz delivery is extra too. The side wall wood isn\'t priced.');
   return out.join('\n');
 }
 (function(){
@@ -1774,7 +1908,7 @@ const BSTEPS=[
   {t:'Lay the LED snake under the squares',d:'Cut 64 single LEDs off the strip and chain them in a snake: a1 to h1, then h2 back to a2, and on up to a8. Centre each one under its square.'},
   {t:'Add the ESP32, level shifter and battery',d:'On the perfboard: the ESP32, the 74AHCT125 level shifter, the 330 Ω resistor on the LED data line, the 8 x 10 kΩ pull-ups and the 1000 µF capacitor across the LED power. Then the two 18650 cells in their holders, wired in parallel, to the charge and boost module, with its USB-C port and the on/off switch in the board\'s edge. The switched 5 V feeds both ends of the snake and the ESP32\'s 5V pin, with the grounds joined.'},
   {t:'Put on the top sheet and frame',d:'Lay the top sheet over the switches and LEDs so every square sits straight over its own switch and LED.'},
-  {t:'Glue a magnet under every piece',d:'Glue a magnet under the felt of all 32 pieces and set them up in the start position. The board tracks every game from there.'},
+  {t:'Set up the pieces',d:'If the magnetic chess set\'s own magnets triggered the reed switches in step 1, just set the 32 pieces up in the start position. If they didn\'t, glue one of the 32 disc magnets under each piece first (you\'ll need a tube of super glue). The board tracks every game from there.'},
   {t:'Add the button and buzzer, then flash the code',d:'Buzzer on pin 2, new game button from pin 15 to ground. Then flash the chess code: the rules, the lights and the buzzer.'},
   {t:'Connect the phone app',d:'Open the web page in Chrome on Android and connect to "Smart chess board" over Bluetooth. It shows the moves and messages, and sends new game, promotion choice and undo.'}
 ];
