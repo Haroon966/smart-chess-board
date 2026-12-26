@@ -6,6 +6,10 @@ Project page: https://haroon966.github.io/smart-chess-board/
 
 - `index.html`: the project page, with a 3D model, a play demo, wiring, parts with prices and build steps
 - `PLAN.md`: the build plan
+- `sketches/`: Arduino test sketches for the build steps, not yet run on the hardware
+- `computer/`: the demo's computer player
+- `model3d/`: the 3D board model, written in three.js
+- `vendor/three/`: three.js 0.160.0 for the 3D views, MIT licence
 - `prices-colgroad.md`: part prices from colgroad.com, checked 21 December 2026
 - `prices-battery.md`: battery, charger module and switch prices, checked 22 December 2026
 - `prices-stem.md`: stem.pk prices for every part, checked 22 December 2026

@@ -7,11 +7,29 @@ Two players, new board, ESP32. No screen on the board: a phone app connected ove
 - Lift a piece and the squares it can legally move to light up.
 - Put it on an illegal square and that square blinks red until you put it back.
 - Check: the king's square turns red. Checkmate and stalemate each get their own light pattern and buzzer sound.
-- It handles castling, en passant and promotion (promotion picks a queen unless you choose another piece in the phone app).
+- It handles castling, en passant and promotion. When a pawn reaches the last row, the board waits while you swap it for the new piece, a queen unless you choose another piece in the phone app. The turn passes once the new piece is down.
+- It knows the draw rules, and it recovers from slides, knocked-over pieces and castling with the rook first (see Firmware).
 - It knows whose turn it is and refuses moves by the wrong side.
 - The phone app shows the last move, whose turn it is, the move list, and messages like "Check" or "Illegal: king would be in check". The board still works with only its lights and buzzer if no phone is connected.
 
 How it knows the pieces: every piece has a magnet underneath, and every square has a reed switch. The board only knows that a square has something on it, not which piece. So each game starts from the normal setup, and the board tracks every move from there. If someone knocks a piece over, the board waits until the position matches again.
+
+## Colours
+
+| Where | Colour |
+| --- | --- |
+| Side walls and the border around the squares | Matte black, #121212, painted. The MDF inside stays raw |
+| Light squares | #F4F5F6, printed on the translucent vinyl |
+| Dark squares | Graphite grey, #6B7078, printed on the translucent vinyl |
+| Legal move light | Blue, #1D4ED8 |
+| Finish the move light (castling rook, pawn to take off, promotion swap, knocked piece) | Amber, #D99400 |
+| Illegal move or check light | Red, #E4002B. Illegal squares also blink |
+
+The dark squares are grey because grey tints the LED light less than brown does, so blue, amber and red stay closer to their own colour.
+
+Print a small sample of both squares and check it over a lit LED before the full print. The colour on a screen won't match the print exactly, and the light has to come through the dark squares.
+
+Don't rely on colour alone: illegal squares blink, and the phone says in words what each light means.
 
 ## Parts
 
@@ -26,16 +44,17 @@ This is everything for one board, in exact quantities. You have the ESP32; every
 - 1 USB-C charge and 5 V boost module for one lithium cell, 5 V at 2 A out. Ordered: IP5306 5V 2A Type-C module from digilog.pk, Rs 210 (colgroad.com doesn't sell one)
 - 1 on/off switch between the module's 5 V out and the board. Priced: 2-Pin On/Off Rocker Switch (Big) at colgroad.com, Rs 30
 - 1 x 1000 µF capacitor across the LED power, and 1 x 330 Ω resistor on the LED data line
-- 1 x 74AHCT125 level shifter for the LED data line (the ESP32 sends 3.3 V and the strip wants 5 V; it often works without one, but this stops flicker)
+- 1 level shifter chip for the LED data line, planned as a 74AHCT125 (the ESP32 sends 3.3 V and the strip wants 5 V; it often works without one, but a suitable chip stops flicker). The order has a 74126 instead, which isn't a straight swap. Still an open choice, see Level shifter below
 - 8 x 10 kΩ resistors (pull-ups for the column pins)
 - Hook-up wire, 8 m (16 row and column wires of about 45 cm, plus the power wires)
 - 1 perfboard for the ESP32, level shifter, capacitor and resistors
 - 1 buzzer and 1 push button (new game). No screen; the phone app takes its place
 - Top sheet: 1 piece, 18 x 18 in (45.7 cm), 3 mm white frosted (opal) acrylic. It has to let the LED light through, so plain MDF or plywood won't show the lights unless you cut a window over every square. 3 mm also keeps the magnet close enough to the reed switch (build step 1 checks this)
-- Square pattern: a printed translucent vinyl sticker, 40 x 40 cm, with the 8 x 8 light and dark squares, stuck on top of the acrylic. A sign or print shop can make it (or paint the dark squares thinly instead)
+- Square pattern: a printed translucent vinyl sticker, 40 x 40 cm, with the 8 x 8 light (#F4F5F6) and dark (#6B7078) squares, stuck on top of the acrylic. A sign or print shop can make it (or paint the dark squares thinly instead)
 - Light dividers: an egg-crate grid of 3 mm MDF or plywood strips, 2 cm tall, 7 strips each way (14 in all), 40 cm long, slotted halfway so they lock together. It stops each LED lighting its neighbours and holds the top sheet up
 - Base: 1 piece, 18 x 18 in (45.7 cm), 6 to 7 mm MDF or plywood. The LED strip pieces, switches and wiring sit on it
 - Side walls: 4 strips of wood about 1 cm thick and 3 cm tall, two at 45.7 cm and two at 43.7 cm. One wall gets holes for the USB-C port, the rocker switch and the push button
+- Matte black paint (#121212) for the outside of the side walls and the border of the top sheet around the squares. Not priced
 - Wood glue (Fevicol) to hold the walls to the base. The top sheet sits on the walls and dividers, held by a strip of double-sided tape so it can come off for repairs
 - 1 chess set: a standard set with a king about 7 to 8 cm tall and piece bases no wider than about 3.5 cm, so each piece fits inside a 5 cm square
 
@@ -43,7 +62,7 @@ Optional, dropped from the order on 22 December 2026: wood screws (the walls are
 
 The board parts and the chess set are priced on Daraz (prices-daraz.md, checked 22 December 2026). Picks:
 
-- Top sheet: AAM Online Store, 18x18 in acrylic sheet, Milky White 3mm, Rs 760 (https://www.daraz.pk/products/18x18-inches-plastic-acrylic-sheet-plexiglass-board-i198470971.html). It's 45.7 cm, the same as the 18 x 18 in base, so it fits without cutting. The 24x24 in sheet from the same seller (Rs 1,550) would only be needed to cut a full 46 cm
+- Top sheet: AAM Online Store, 18x18 in acrylic sheet, Milky White 3mm, Rs 760 (https://www.daraz.pk/products/18x18-inches-plastic-acrylic-sheet-plexiglass-board-i198470971.html). It's 45.7 cm, the same as the 18 x 18 in base, so only its corners need cutting, to a 15 mm radius. The 24x24 in sheet from the same seller (Rs 1,550) would only be needed to cut a full 46 cm
 - Square pattern: Premium Mart custom vinyl print, Rs 2,000. Ask for translucent (backlit) vinyl printed 40 x 40 cm, the listing doesn't say it is. A local print shop may be cheaper
 - Light dividers: Smart Accessories, 4 pcs 16x12 in 3.2 mm MDF, Rs 699 (list price, may be less at checkout)
 - Base: R.Awan Traders, 18 x 18 in 3.5 mm MDF, pack of 2, Rs 850. No 6 mm sheet this size on Daraz, so glue the two sheets for a 7 mm base. It's 45.7 cm, the same as the top sheet
@@ -81,7 +100,7 @@ colgroad.com, 13 items, subtotal Rs 3,138 (delivery chosen at checkout; it was a
 | 1000uF 25V capacitor | 1 | Rs 40 | Rs 40 |
 | 330 Ω metal film resistor | 1 | Rs 2 | Rs 2 |
 | 10 kΩ metal film resistor | 8 | Rs 2 | Rs 16 |
-| 74126 quad bus buffer (DIP) | 1 | Rs 90 | Rs 90 |
+| 74126 quad bus buffer (DIP), open choice, see Level shifter | 1 | Rs 90 | Rs 90 |
 | 5V passive buzzer | 1 | Rs 40 | Rs 40 |
 | Tactile push button (big) | 1 | Rs 20 | Rs 20 |
 | Hard core wire, 1 m | 8 | Rs 50 | Rs 400 |
@@ -106,6 +125,8 @@ The chess set can be bought early, to test its magnets on the reed switches.
 
 Local timber shop: wood strips for the side walls. Not priced.
 
+Local paint shop: matte black paint for the side walls and the border. Not priced.
+
 Dropped, optional, not in the totals: felt pads (Rs 325; the magnetic set's listing says felt bottoms), wood screws (Rs 169; the walls are glued with Fevicol), ELFY super glue (Rs 189; only for gluing magnets under pieces, not needed with the magnetic set), rubber feet (Rs 314.88; nice to have, skipped for now).
 
 ### Totals
@@ -119,6 +140,15 @@ The shop-by-shop comparison (colgroad.com, stem.pk, Daraz, digilog.pk) is still 
 ## Board size
 
 8 x 8 squares of 5 cm make a 40 x 40 cm playing area. A 3 cm border all round makes the board about 46 x 46 cm outside (45.7 cm, 18 x 18 in, with the Daraz sheets). The walls are 3 cm tall. The button, the on/off switch and the USB-C port sit in one side wall. That's a normal size for home sets. Pick the pieces first and make sure their bases (no wider than about 3.5 cm) fit inside a square with room to spare.
+
+Rounded edges (these radii are chosen design values, not measurements from a part):
+
+- Outer corners, seen from above: 15 mm radius on the base, the side walls and the acrylic top sheet, so they line up. The inside corners of the walls stay square. With 1 cm walls that leaves about 8 mm of wood across the corner diagonal
+- Top edge of the acrylic: about 1.5 mm
+- Bottom outer edge of the base: about 3 mm
+- The 40 x 40 cm playing area and its 64 squares stay square, and the outside stays 45.7 cm
+
+Order of work: glue the walls to the base first and let the glue dry. Cut a 15 mm radius template from paper, mark the four corners and sand the base and walls together to the line. Paint after that. The acrylic corners need the same radius: ask the shop to cut them, or cut and sand them slowly yourself. No price for this yet.
 
 ## How it's wired
 
@@ -137,6 +167,15 @@ Suggested ESP32 pins (DevKit v1):
 | LED data (through 330 Ω and the level shifter) | 5 |
 | Buzzer | 2 |
 | Button (to ground, internal pull-up) | 15 (new game) |
+
+### Level shifter: an open choice
+
+The plan asks for a 74AHCT125. The order has a 74126, because none of colgroad.com, digilog.pk or stem.pk lists a 74AHCT125 or 74HCT125 (stem.pk checked 22 December 2026, the other two 26 December 2026).
+
+- The pins are the same, but the enable works the opposite way: to 5 V on a 74126, to ground on a 74AHCT125. Wired like the other chip, it sends nothing.
+- colgroad.com calls its 74126 "TTL" and gives no full marking. A TTL chip hears the ESP32's 3.3 V (it needs 2 V), but the 74LS126 datasheet only promises 2.4 V out, and the WS2812B asks for 3.5 V on a 5 V supply. So it may not help.
+- A 74HCT or 74AHCT chip, 125 or 126, does the job both ways. A plain 74HC one wants about 3.5 V in, so 3.3 V isn't certain.
+- When the chip arrives, read its marking. HCT or AHCT is fine. If it says LS or nothing, test it in build step 2 with 8 LEDs, through the chip and without it, and keep whichever runs without flicker. If neither does, find a 74AHCT125 or 74HCT125 before soldering.
 
 LEDs: cut 64 single LEDs off the strip and wire them in a snake, a1 to h1, then h2 back to a2, and so on, each one centred under its square.
 
@@ -160,10 +199,20 @@ How long it runs is a rough guess. Two 2000 mAh cells at 3.7 V hold about 14.8 W
 ## Build order
 
 1. Test one square. Put a reed switch under your top sheet, slide a piece with a magnet over it and check it switches through the sheet thickness. Try different magnets and sheet thicknesses until it switches reliably on its own square and not from the next one. This step decides everything else, so do it first. If you read the switch with the ESP32, run it from a phone charger or the laptop through its own USB port.
-2. Test one row and the LEDs on a breadboard: 8 switches + diodes and 8 LEDs. The ESP32 still runs from a phone charger or the laptop through its own USB port; the 8 test LEDs can take 5 V from its 5V pin if the sketch keeps them dim. I'll give you a test sketch that prints the grid to the serial monitor and lights a square when a piece is on it.
-3. Build the full 8 x 8 grid under the board, lay the LED snake, and fit the battery, the charge and boost module and the switch. Run the same test sketch on all 64 squares, now on battery power.
+2. Test one row and the LEDs on a breadboard: 8 switches + diodes and 8 LEDs. The ESP32 still runs from a phone charger or the laptop through its own USB port; the 8 test LEDs can take 5 V from its 5V pin if the sketch keeps them dim. The sketch `sketches/2-grid-test` prints the grid to the serial monitor and lights a square when a piece is on it.
+3. Build the full 8 x 8 grid under the board, lay the LED snake, and fit the battery, the charge and boost module and the switch. Run the same test sketch on all 64 squares, now on battery power. Then glue the walls, sand the outer corners to 15 mm with a paper template, paint the outside, and lay the top sheet on (see Board size).
 4. Flash the chess firmware: rules, lights and buzzer.
-5. Phone app over Bluetooth: messages, move list, promotion choice, new game. Later it can add clocks and play against the computer.
+5. Phone app over Bluetooth: messages, move list, promotion choice, draw claim, new game. Later it can add clocks and play against the computer.
+
+## Test sketches
+
+The `sketches` folder has a small test for the build steps, also shown on the Build steps tab. They compile for the ESP32 DevKit v1 (Arduino core 2.0.17, FastLED 3.9.0, NimBLE-Arduino 2.1.0) but haven't been run on the hardware yet. The chess firmware and the phone app aren't written yet.
+
+- `1-one-square`: one reed switch
+- `2-grid-test`: one row, then all 64 squares with lights
+- `3-led-snake`: the LED order
+- `4-button-buzzer`: the new game button and buzzer
+- `5-bluetooth-hello`: the Bluetooth link
 
 ## Firmware
 
@@ -175,14 +224,20 @@ How a turn works in the firmware:
 - Piece placed on a lit square: the move is made, lights clear, the turn passes.
 - Piece placed back where it came from: nothing happens.
 - Anything else: blink red and wait until the board matches the last good position.
+- A piece only counts as placed once it has stayed on a square for half a second. A rook sliding across the board passes over other squares, and those don't count.
 - Castling: move the king two squares and the board lights the rook's square and where the rook should go.
+- Castling with the rook first: a rook next to the king counts as a rook move. If the same king is lifted before the next move, and castling was legal, the board lights the castling square. Putting the king there turns the rook move into castling. Tournament rules ask for the king first.
 - En passant: the board lights the pawn that has to be removed.
+- Promotion: the pawn lands on the last row and that square lights up. The player takes the pawn off and puts the new piece on the same square. The phone can choose queen, rook, bishop or knight until the piece is down, and it's a queen if nobody chooses. Only then does the turn pass and check get tested. Undo during the swap puts the pawn back on the row before. New game cancels it.
+- Knocked-over pieces: if more pieces are missing than a move or a capture explains, or a piece turns up where none should be, the game pauses. Amber squares need their piece back, red squares need clearing. The board can't tell pieces apart, so the phone names which piece goes where. When the squares match the last good position, play goes on.
+- Automatic draws: stalemate, not enough pieces to checkmate (bare kings, one extra bishop or knight, or only bishops on one square colour), the same position five times, 75 moves each without a capture or pawn move. Rarer dead positions aren't detected.
+- Draws a player has to claim: the same position three times, 50 moves each without a capture or pawn move. The phone shows a claim button and play goes on if nobody presses it. Without a phone, the players agree the draw and press new game. The same position means the same pieces, side to move, castling rights and en passant chance.
 
 ## Phone app
 
 Bluetooth Low Energy (BLE) fits best: the ESP32 has it built in, it needs no Wi-Fi router, and it works anywhere you take the board. With the battery inside, the board and a phone are all you need, at a table, in the garden or on a trip. Charge the board with the same USB-C charger as the phone. Wi-Fi would only matter for online play, which can come later.
 
 - The board sends each event to the phone: move made (in chess notation), check, checkmate, stalemate, draw, illegal move with the reason.
-- The phone sends back: new game, promotion choice, undo.
+- The phone sends back: new game, promotion choice, undo, draw claim.
 - First version: a web page using Web Bluetooth in Chrome on Android, so nothing needs installing. (iPhone Safari doesn't support Web Bluetooth, so an iPhone would need an app.)
 - On the board: the ESP32 advertises as "Smart chess board" with one BLE service, a notify characteristic for events and a write characteristic for commands.
